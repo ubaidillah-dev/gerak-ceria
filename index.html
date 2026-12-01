@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerak Ceria – Peraga Gerak AI PAUD</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2d78b4">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Peraga gerak AI untuk anak PAUD: guru memperagakan, karakter kartun menirukan, anak mengikuti dan melihat persen kemiripannya.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -549,7 +554,7 @@ function frameAt(m,t){const f=m.frames,x=Math.max(0,Math.min(f.length-1,t*FPS)),
   if(i===j||k<1e-3)return f[i].p;const a=f[i].p,b=f[j].p;return a.map((q,n)=>[q[0]+(b[n][0]-q[0])*k,q[1]+(b[n][1]-q[1])*k,Math.min(q[2],b[n][2])])}
 
 /* ---------- menggambar karakter kartun ---------- */
-function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return[w,h]}
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return[w,h]}
 const OL='#3b2a22';
 const CH=[
  ['beruang','Beruang',{fur:'#c08552',belly:'#f6dcb4',limb:'#b07443',ear:'round',earIn:'#f2a7a0',muzzle:'#f6dcb4',nose:'#4a2c1a',hand:'#f6dcb4'}],
@@ -816,7 +821,7 @@ function say(t,done){
 }
 
 /* ---------- AI & kamera ---------- */
-let lm=null,vid=$('vid'),camOn=false,lastT=-1,lastLms=null;
+let lm=null,vid=$('vid'),camOn=false,lastT=-1,lastLms=null,lastDet=0;
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 async function initAI(){
   aiState('load','Memuat AI…');
@@ -855,8 +860,8 @@ function drawCam(cv,lms,colors){
 function loop(){
   requestAnimationFrame(loop);
   const now=performance.now();
-  if(lm&&vid.readyState>=2&&vid.currentTime!==lastT&&(camOn||!vid.paused)){
-    lastT=vid.currentTime;
+  if(lm&&vid.readyState>=2&&vid.currentTime!==lastT&&(camOn||!vid.paused)&&now-lastDet>=32){
+    lastT=vid.currentTime;lastDet=now;
     const r=lm.detectForVideo(vid,now);lastLms=r.landmarks&&r.landmarks[0]||null;
     const np=lastLms?normalize(lastLms,vid.videoWidth,vid.videoHeight):null;
     if(tab==='main')kidTick(np,now);else if(tab==='guru')guruTick(np,now);
@@ -1238,6 +1243,7 @@ for(const id of['mvChar','kidChar'])for(const [lab,hero] of [['Hewan',0],['Pahla
 $('kidChar').value=CHARS[SET.char]?SET.char:'';$('kidChar').onchange=()=>{SET.char=$('kidChar').value;saveSet()};
 syncSound();renderRoster();syncTurn();renderGal();showPct(0);requestAnimationFrame(loop);
 if(!store.get('gc.seen',0))showHelp();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
