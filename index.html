@@ -291,6 +291,57 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
   details>summary:hover{color:var(--sky-d)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== versi sekolah ===== */
+.klass{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:2px 4px 2px 12px;box-shadow:0 3px 0 var(--line)}
+.klass span{font-weight:800;font-size:14px}
+.klass select{min-height:38px;border:0;padding:4px 8px;width:auto;font-weight:800;background:transparent}
+.lockc{gap:6px}.lockc .ic{width:18px;height:18px}
+.lockc[data-s=open]{background:#ffe7a3}
+.linkb{background:none;border:0;padding:6px 0;margin-top:8px;font:inherit;font-weight:800;font-size:14px;color:var(--sky-d);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkb:focus-visible{outline:3px solid var(--sky-d);outline-offset:2px;border-radius:4px}
+input[type=password],textarea{min-height:46px;padding:8px 12px;border-radius:12px;border:2.5px solid var(--line);background:#fff;font:inherit;font-size:16px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+.pinin{text-align:center;font-size:30px!important;letter-spacing:.5em;max-width:240px;margin:6px auto 0;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--coral-d);font-weight:800;min-height:1.2em;margin:8px 0 0}
+.muted{color:var(--muted);font-weight:700}
+.hbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.hbar .note{flex-basis:100%;margin:0}
+.hbar .note.warn{color:#9a5b00;background:#fff1c7;border:2px solid #f0c454;border-radius:10px;padding:8px 12px}
+.field.inl{margin:0;min-width:170px}
+.hbar label.btn{cursor:pointer}
+.kc .rep{grid-column:1/-1;margin-top:8px;justify-self:start}
+#print{display:none}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.klass{order:3}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff!important}
+  body>*:not(#print){display:none!important}
+  #print{display:block;color:#111;font:12pt/1.45 Nunito,Arial,sans-serif}
+  .rp{page-break-after:always;break-after:page}
+  .rp:last-child{page-break-after:auto;break-after:auto}
+  .rp header{display:flex;align-items:center;gap:14px;border-bottom:3px double #111;padding-bottom:8px;margin-bottom:12px}
+  .rp header svg{width:54px;height:54px;flex:none}
+  .rp header h1{font:800 18pt/1.1 "Baloo 2",Arial,sans-serif;margin:0}
+  .rp header p{margin:2px 0 0;font-size:10.5pt}
+  .rp h2{font:800 14pt "Baloo 2",Arial,sans-serif;text-align:center;margin:6px 0 10px;text-transform:uppercase;letter-spacing:.02em}
+  .rp h3{font-size:12pt;margin:14px 0 6px}
+  .rp table{width:100%;border-collapse:collapse;font-size:10.5pt}
+  .rp th,.rp td{border:1px solid #555;padding:5px 7px;text-align:left;vertical-align:top}
+  .rp th{background:#eee}
+  .rp td.n,.rp th.n{text-align:center}
+  .rp .meta td{border:0;padding:2px 6px 2px 0}
+  .rp .meta td:first-child{width:120px}
+  .rp .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+  .rp .sum div{border:1px solid #555;border-radius:6px;padding:6px 8px}
+  .rp .sum small{display:block;font-size:9pt;color:#444}
+  .rp .sum b{font-size:14pt}
+  .rp .narr{border:1px solid #555;border-radius:6px;padding:8px 10px;margin:0}
+  .rp .key{font-size:9pt;color:#333;margin-top:6px}
+  .rp .sign{display:grid;grid-template-columns:1fr 1fr;margin-top:26px;text-align:center}
+  .rp .sign p{margin:0}.rp .sign .sp{height:62px}
+}
 </style>
 </head>
 <body>
@@ -308,6 +359,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4.5L15.5 5l3.5 3.5L9.5 18z"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5v-7h14v7h-2M8 14h8v6H8z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
 </defs></svg>
@@ -315,14 +370,16 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2a2340" stroke-width="2.5" stroke-linecap="round"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/></g><circle cx="24" cy="24" r="13" fill="#ffc83d" stroke="#2a2340" stroke-width="2.5"/><circle cx="19.5" cy="22" r="1.8" fill="#2a2340"/><circle cx="28.5" cy="22" r="1.8" fill="#2a2340"/><path d="M18.5 27.5q5.5 5 11 0" fill="none" stroke="#2a2340" stroke-width="2.5" stroke-linecap="round"/></svg>
-    <div><b>Gerak Ceria</b><small>Peraga gerak AI untuk PAUD</small></div>
+    <div><b>Gerak Ceria</b><small id="schoolName">Peraga gerak AI untuk PAUD</small></div>
   </div>
+  <label class="klass" id="klassBox" hidden><span>Kelas</span><select id="klass" aria-label="Pilih kelas"></select></label>
   <nav class="tabs" role="tablist" aria-label="Menu">
     <button role="tab" data-tab="main" aria-selected="true"><svg class="ic"><use href="#i-play"/></svg><span>Bermain</span></button>
     <button role="tab" data-tab="guru" aria-selected="false"><svg class="ic"><use href="#i-cam"/></svg><span>Rekam gerakan</span></button>
     <button role="tab" data-tab="hist" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg><span>Nilai anak</span></button>
   </nav>
   <div class="tools">
+    <button type="button" class="chip lockc" id="lockChip" hidden aria-label="Kunci menu guru" title="Kunci menu guru sebelum anak memakai aplikasi"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Kunci</span></button>
     <button type="button" class="chip" id="aiChip" data-s="load" aria-live="polite"><i></i><span>Memuat AI…</span></button>
     <button class="icon" id="btnSound" aria-pressed="true" aria-label="Suara nyala" title="Suara"><svg class="ic"><use href="#i-sound"/></svg></button>
     <button class="icon" id="btnHelp" aria-label="Cara pakai" title="Cara pakai"><svg class="ic"><use href="#i-help"/></svg></button>
@@ -336,6 +393,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
     <div class="card">
       <h2 class="h">Siapa yang bermain?</h2>
       <div class="roster" id="roster"></div>
+      <button type="button" class="linkb" id="btnBulk">+ Tambah banyak murid sekaligus</button>
       <form class="addrow" id="addKid"><input id="kidNew" placeholder="Tambah nama murid" maxlength="30" aria-label="Nama murid baru"><button class="btn sm" aria-label="Tambah murid"><svg class="ic"><use href="#i-plus"/></svg></button></form>
     </div>
     <div class="card grow">
@@ -415,6 +473,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 
 <!-- ================= NILAI ================= -->
 <section id="tab-hist" class="hist" hidden>
+  <div class="card hbar">
+    <div class="act">
+      <label class="field inl"><span>Kelas</span><select id="hCls" aria-label="Saring kelas"></select></label>
+      <label class="field inl"><span>Periode</span><select id="hPer" aria-label="Saring periode"><option value="0">Semua waktu</option><option value="30">30 hari terakhir</option><option value="90">3 bulan terakhir</option><option value="183">6 bulan terakhir</option></select></label>
+    </div>
+    <div class="act">
+      <button class="btn sm go" id="btnRepCls" type="button"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Cetak laporan kelas</button>
+      <button class="btn sm ghost" id="btnBackup" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Cadangkan data</button>
+      <label class="btn sm ghost"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Pulihkan<input type="file" id="bkFile" accept=".json,application/json" hidden></label>
+      <button class="btn sm ghost" id="btnSchool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Pengaturan sekolah</button>
+    </div>
+    <p class="note" id="bkNote"></p>
+  </div>
   <div class="kpis" id="kpis"></div>
   <div class="card">
     <div class="lib-head"><h2 class="h">Perkembangan tiap anak</h2>
@@ -425,7 +496,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
     <summary class="h">Semua riwayat percobaan</summary>
     <div class="act" style="margin-top:12px"><button class="btn sm ghost" id="btnCsv"><svg class="ic"><use href="#i-down"/></svg>Unduh .csv (Excel)</button><button class="btn sm ghost" id="btnClr"><svg class="ic"><use href="#i-trash"/></svg>Hapus semua riwayat</button></div>
     <div class="tbl"><table><thead><tr><th>Waktu</th><th>Nama</th><th>Gerakan</th><th>Tangan kiri</th><th>Tangan kanan</th><th>Kaki</th><th>Nilai</th></tr></thead><tbody id="hBody"></tbody></table></div>
-    <p class="note">Data tersimpan di browser komputer ini saja.</p>
+    <p class="note">Data tersimpan di perangkat ini saja. Cadangkan secara rutin dengan tombol “Cadangkan data”, lalu simpan filenya di flashdisk atau Google Drive.</p>
   </details>
 </section>
 </main>
@@ -443,6 +514,45 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
   <p id="askMsg" style="font-weight:800;font-size:18px;margin:0"></p>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="askNo">Batal</button><button class="btn go" id="askYes">Ya, hapus</button></div>
 </div></div>
+<div class="modal" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card help">
+  <h2 id="setT">Data sekolah</h2>
+  <p class="note" id="setLead" style="margin-top:0">Isi sekali saja. Data ini dipakai di kop laporan dan untuk mengunci menu guru.</p>
+  <form id="setForm" autocomplete="off" novalidate>
+    <label class="field"><span>Nama sekolah</span><input id="sName" maxlength="60" required placeholder="Contoh: PAUD Annisa"></label>
+    <label class="field"><span>Nama guru</span><input id="sTeacher" maxlength="60" placeholder="Contoh: Bu Siti Aminah"></label>
+    <label class="field"><span>Kelas <small class="muted">(pisahkan dengan koma)</small></span><input id="sClasses" maxlength="200" required placeholder="Contoh: KB, TK A, TK B"></label>
+    <div class="grid2">
+      <label class="field"><span id="sPinLbl">PIN guru (4–6 angka)</span><input id="sPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password"></label>
+      <label class="field"><span>Ulangi PIN</span><input id="sPin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password"></label>
+    </div>
+    <p class="note">PIN mengunci tab <b>Rekam gerakan</b> dan <b>Nilai anak</b> serta tombol hapus, jadi anak hanya bisa bermain.</p>
+    <p class="err" id="setErr" role="alert"></p>
+    <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="setSkip">Coba dulu tanpa data sekolah</button><button class="btn go" id="setSave">Simpan</button></div>
+  </form>
+</div></div>
+<div class="modal" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pinT"><div class="card">
+  <h2 id="pinT">Khusus guru</h2>
+  <p class="note" style="margin-top:0">Masukkan PIN guru untuk membuka menu ini.</p>
+  <form id="pinForm" autocomplete="off">
+    <input id="pinIn" class="pinin" type="password" inputmode="numeric" maxlength="6" aria-label="PIN guru" autocomplete="off">
+    <p class="err" id="pinErr" role="alert"></p>
+    <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="pinNo">Batal</button><button class="btn go">Buka</button></div>
+  </form>
+  <button type="button" class="linkb" id="pinForgot">Lupa PIN?</button>
+  <form id="pinReset" hidden autocomplete="off">
+    <label class="field"><span>Ketik nama sekolah persis seperti di pengaturan untuk membuat PIN baru</span><input id="pinSchool" maxlength="60"></label>
+    <div class="grid2"><label class="field"><span>PIN baru</span><input id="pinNew" type="password" inputmode="numeric" maxlength="6"></label><label class="field"><span>Ulangi</span><input id="pinNew2" type="password" inputmode="numeric" maxlength="6"></label></div>
+    <button class="btn go" style="margin-top:12px;width:100%">Simpan PIN baru</button>
+  </form>
+</div></div>
+<div class="modal" id="bulk" hidden role="dialog" aria-modal="true" aria-labelledby="bulkT"><div class="card help">
+  <h2 id="bulkT">Tambah banyak murid</h2>
+  <p class="note" style="margin-top:0">Satu nama per baris. Bisa langsung ditempel dari Excel atau daftar hadir.</p>
+  <textarea id="bulkIn" rows="9" aria-label="Daftar nama murid" placeholder="Aisyah&#10;Bima&#10;Citra"></textarea>
+  <p class="note" id="bulkInfo"></p>
+  <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="bulkNo">Batal</button><button type="button" class="btn go" id="bulkOk">Tambahkan</button></div>
+</div></div>
+<div id="print" aria-hidden="true"></div>
 <div class="modal" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="card help">
   <h2 id="helpT">Selamat datang di Gerak Ceria</h2>
   <div class="hsteps">
@@ -878,7 +988,7 @@ function goTab(t){
   for(const k of['main','guru','hist'])$('tab-'+k).hidden=k!==t;
   requestAnimationFrame(()=>{if(t==='hist')renderHist();if(t==='guru'){renderList();recUI()}if(t==='main')renderGal()});
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='main'||t===tab)goTab(t);else needPin(()=>goTab(t))});
 
 /* ---------- pengaturan main (diingat) ---------- */
 const SET=Object.assign({speed:'0.75',reps:'2',mirror:true,char:''},store.get('gc.set',{}));
@@ -888,20 +998,29 @@ segInit('speed',v=>{SET.speed=v;saveSet()});segInit('reps',v=>{SET.reps=v;saveSe
 $('mirror').onchange=()=>{SET.mirror=$('mirror').checked;saveSet()};
 
 /* ---------- daftar murid ---------- */
-let kids=store.get('gc.kids',null),curKid='';
-if(!kids){kids=[...new Set(hist.map(hname).filter(n=>n!=='Tamu'))].slice(0,40);store.set('gc.kids',kids)}
+/* sekolah & kelas: tanpa data sekolah aplikasi tetap jalan dengan satu kelas umum */
+let SCH=store.get('gc.school',null);
+const DEF_CLS={id:'k1',name:'Kelas'};
+const CLS=()=>SCH&&SCH.classes&&SCH.classes.length?SCH.classes:[DEF_CLS];
+const clsName=id=>(CLS().find(c=>c.id===id)||{}).name||(id==='k1'?'Kelas':id.replace(/^c-/,'').replace(/-/g,' ').toUpperCase());
+const hcls=h=>h.cls||CLS()[0].id;
+let curCls=SCH&&CLS().some(c=>c.id===SCH.cur)?SCH.cur:CLS()[0].id;
+let roster=store.get('gc.roster',null);
+if(!roster){const old=store.get('gc.kids',null)||[...new Set(hist.map(hname).filter(n=>n!=='Tamu'))].slice(0,40);roster={[CLS()[0].id]:old};store.set('gc.roster',roster)}
+let kids=roster[curCls]||(roster[curCls]=[]),curKid='';
+const saveKids=()=>{roster[curCls]=kids;store.set('gc.roster',roster)};
 function renderRoster(){
   const R=$('roster');R.innerHTML='';
   const mk=(name,label)=>{const w=document.createElement('span');w.className='kid';
     const b=document.createElement('button');b.type='button';b.className='kidb';b.textContent=label;b.setAttribute('aria-pressed',curKid===name);
     b.onclick=()=>{curKid=name;renderRoster();syncTurn()};w.append(b);
     if(name){const x=document.createElement('button');x.type='button';x.className='kidx';x.textContent='×';x.setAttribute('aria-label','Hapus '+name);
-      x.onclick=()=>ask(`Hapus “${name}” dari daftar murid? Nilai yang sudah ada tetap tersimpan.`,()=>{kids=kids.filter(k=>k!==name);if(curKid===name)curKid='';store.set('gc.kids',kids);renderRoster();syncTurn()});w.append(x)}
+      x.onclick=()=>needPin(()=>ask(`Hapus “${name}” dari daftar murid? Nilai yang sudah ada tetap tersimpan.`,()=>{kids=kids.filter(k=>k!==name);if(curKid===name)curKid='';saveKids();renderRoster();syncTurn()}));w.append(x)}
     R.append(w)};
   mk('','Tamu');kids.forEach(k=>mk(k,k));
 }
 $('addKid').onsubmit=e=>{e.preventDefault();const n=$('kidNew').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n)return;
-  if(!kids.includes(n)){kids.push(n);store.set('gc.kids',kids)}curKid=n;$('kidNew').value='';renderRoster();syncTurn()};
+  if(!kids.includes(n)){kids.push(n);saveKids()}curKid=n;$('kidNew').value='';renderRoster();syncTurn()};
 function syncTurn(){$('turn').textContent='Giliran: '+(curKid||'Tamu')}
 
 /* ---------- daftar gerakan ---------- */
@@ -1044,7 +1163,7 @@ function finishGame(){
   for(const k of['tki','tka','kaki']){if(pv[k]==null)continue;const r=document.createElement('div'),l=document.createElement('span'),tr=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');
     l.textContent=PARTN[k];tr.className='track';tr.dataset.l=pv[k]>=70?'hi':pv[k]>=40?'mid':'';i.style.width=pv[k]+'%';tr.append(i);b.textContent=pv[k]+'%';r.append(l,tr,b);$('rParts').append(r)}
   $('result').hidden=false;$('rAgain').focus();say((curKid?curKid+', ':'')+msg);if(stars>=2)confetti();else beep(440,.3);
-  hist.unshift({ts:Date.now(),name:nm,move:sel.name,score:final,tki:pv.tki,tka:pv.tka,kaki:pv.kaki});hist=hist.slice(0,3000);store.set('gc.hist',hist);
+  hist.unshift({ts:Date.now(),name:nm,cls:curCls,move:sel.name,score:final,tki:pv.tki,tka:pv.tka,kaki:pv.kaki});hist=hist.slice(0,20000);store.set('gc.hist',hist);keepData();
 }
 $('btnStart').onclick=()=>game.phase==='idle'?startGame():stopGame();
 $('rAgain').onclick=()=>{$('result').hidden=true;startGame()};
@@ -1194,7 +1313,10 @@ function renderHist(){
   const q=$('hq').value.trim().toLowerCase(),hm=$('hMove'),cur=hm.value;
   const mvs=[...new Set(hist.map(h=>h.move))];hm.innerHTML='';
   for(const [v,t] of [['','Semua gerakan'],...mvs.map(m=>[m,m])]){const o=document.createElement('option');o.value=v;o.textContent=t;hm.append(o)}hm.value=mvs.includes(cur)?cur:'';
-  const rows=hist.filter(h=>(!q||hname(h).toLowerCase().includes(q))&&(!hm.value||h.move===hm.value));
+  const hcSel=$('hCls'),hcCur=hcSel.dataset.init?hcSel.value:curCls;hcSel.dataset.init=1;hcSel.innerHTML='';
+  for(const [v,t] of [['','Semua kelas'],...CLS().map(c=>[c.id,c.name])]){const o=document.createElement('option');o.value=v;o.textContent=t;hcSel.append(o)}
+  hcSel.value=CLS().some(c=>c.id===hcCur)?hcCur:'';const hc=hcSel.value,per=+$('hPer').value,since=per?Date.now()-per*864e5:0;
+  const rows=hist.filter(h=>(!q||hname(h).toLowerCase().includes(q))&&(!hm.value||h.move===hm.value)&&(!hc||hcls(h)===hc)&&h.ts>=since);
   const cnt={};rows.forEach(h=>cnt[h.move]=(cnt[h.move]||0)+1);const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const avg=rows.length?Math.round(rows.reduce((s,h)=>s+h.score,0)/rows.length):null;
   $('kpis').innerHTML='';
@@ -1202,37 +1324,180 @@ function renderHist(){
     const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');d.className='kpi';s.textContent=l;b.textContent=v;b.title=String(v);d.append(s,b);$('kpis').append(d)}
   const K=$('kidCards');K.innerHTML='';
   if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent=hist.length?'Tidak ada yang cocok dengan pencarian.':'Belum ada nilai. Nilai muncul otomatis setiap anak selesai bermain.';K.append(p)}
-  const by={};for(const h of rows.slice().reverse())(by[hname(h)]||(by[hname(h)]=[])).push(h);
-  Object.entries(by).sort((a,b)=>b[1][b[1].length-1].ts-a[1][a[1].length-1].ts).forEach(([name,arr])=>{
+  const by={};for(const h of rows.slice().reverse()){const k=hcls(h)+'|'+hname(h);(by[k]||(by[k]=[])).push(h)}
+  Object.entries(by).sort((a,b)=>b[1][b[1].length-1].ts-a[1][a[1].length-1].ts).forEach(([key,arr])=>{const name=hname(arr[0]),kc=hcls(arr[0]);
     const sc=arr.map(h=>h.score),av=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length),best=Math.max(...sc);
     const c=document.createElement('article');c.className='kc';
     const a=document.createElement('div');a.className='av';a.style.background=hue(name);a.textContent=name.trim()[0]?.toUpperCase()||'?';
     const nb=document.createElement('b');nb.textContent=name;
     const g=document.createElement('div');g.className='avg';g.innerHTML=`${av}%<small>rata-rata</small>`;
-    const sm=document.createElement('small');sm.textContent=`${arr.length} percobaan · terbaik ${best}%`;
+    const sm=document.createElement('small');sm.textContent=`${hc?'':clsName(kc)+' · '}${arr.length} percobaan · terbaik ${best}%`;
     const last=sc.slice(-12),n=last.length;
     const pts=last.map((v,i)=>`${n<2?60:4+i*(112/(n-1))},${38-v*.34}`).join(' ');
     const svg=`<svg class="spark" viewBox="0 0 120 42" preserveAspectRatio="none" role="img" aria-label="Nilai ${n} percobaan terakhir"><line x1="0" x2="120" y1="${38-65*.34}" y2="${38-65*.34}" stroke="#e7ddc0" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="${hue(name)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
     const k3=Math.min(3,Math.floor(sc.length/2));let tr='',tc='';
     if(k3>=1){const f=sc.slice(0,k3).reduce((a,b)=>a+b,0)/k3,l=sc.slice(-k3).reduce((a,b)=>a+b,0)/k3;tr=l-f>=5?'Makin bagus':l-f<=-5?'Perlu latihan lagi':'Stabil';tc=l-f>=5?'up':l-f<=-5?'down':''}
     const foot=document.createElement('div');foot.className='foot';const fl=document.createElement('span');fl.textContent='Terakhir: '+arr[arr.length-1].move;const fr=document.createElement('span');fr.className='trend '+tc;fr.textContent=tr;foot.append(fl,fr);
-    c.append(a,nb,g,sm);c.insertAdjacentHTML('beforeend',svg);c.append(foot);K.append(c);
+    c.append(a,nb,g,sm);c.insertAdjacentHTML('beforeend',svg);c.append(foot);
+    if(name!=='Tamu'){const rb=document.createElement('button');rb.type='button';rb.className='btn sm ghost rep';rb.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Cetak laporan';rb.setAttribute('aria-label','Cetak laporan '+name);rb.onclick=()=>printReport([{name,cls:kc}]);c.append(rb)}
+    K.append(c);
   });
   const B=$('hBody');B.innerHTML='';
   for(const h of rows.slice(0,400)){const tr=document.createElement('tr');
-    [new Date(h.ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}),hname(h),h.move,h.tki==null?'–':h.tki+'%',h.tka==null?'–':h.tka+'%',h.kaki==null?'–':h.kaki+'%',h.score+'%'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i>=3)td.className='n';tr.append(td)});B.append(tr)}
+    [new Date(h.ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}),hname(h)+(hc?'':' · '+clsName(hcls(h))),h.move,h.tki==null?'–':h.tki+'%',h.tka==null?'–':h.tka+'%',h.kaki==null?'–':h.kaki+'%',h.score+'%'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i>=3)td.className='n';tr.append(td)});B.append(tr)}
   if(!rows.length)B.innerHTML='<tr><td colspan="7" class="empty">Belum ada data.</td></tr>';
+  syncBk();
 }
-$('hq').oninput=renderHist;$('hMove').onchange=renderHist;
-$('btnCsv').onclick=()=>{if(!hist.length){setStatus('Belum ada nilai untuk diunduh');return}const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Waktu','Nama','Gerakan','Tangan kiri','Tangan kanan','Kaki','Nilai'].join(';')];
-  for(const h of hist)lines.push([new Date(h.ts).toLocaleString('id-ID'),hname(h),h.move,h.tki??'',h.tka??'',h.kaki??'',h.score].map(q).join(';'));download('nilai-gerak-ceria.csv','﻿'+lines.join('\n'),'text/csv');setStatus('File nilai diunduh','ok')};
-$('btnClr').onclick=()=>ask('Hapus semua riwayat nilai? Tindakan ini tidak bisa dibatalkan.',()=>{hist=[];store.set('gc.hist',hist);renderHist();setStatus('Riwayat nilai dihapus')});
+$('hq').oninput=renderHist;$('hMove').onchange=renderHist;$('hCls').onchange=renderHist;$('hPer').onchange=renderHist;
+$('btnCsv').onclick=()=>{if(!hist.length){setStatus('Belum ada nilai untuk diunduh');return}const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Waktu','Kelas','Nama','Gerakan','Tangan kiri','Tangan kanan','Kaki','Nilai'].join(';')];
+  for(const h of hist)lines.push([new Date(h.ts).toLocaleString('id-ID'),clsName(hcls(h)),hname(h),h.move,h.tki??'',h.tka??'',h.kaki??'',h.score].map(q).join(';'));download('nilai-gerak-ceria.csv','﻿'+lines.join('\n'),'text/csv');setStatus('File nilai diunduh','ok')};
+$('btnClr').onclick=()=>needPin(()=>ask('Hapus semua riwayat nilai? Tindakan ini tidak bisa dibatalkan.',()=>{hist=[];store.set('gc.hist',hist);renderHist();setStatus('Riwayat nilai dihapus')}));
+
+/* ---------- versi sekolah: data sekolah, PIN guru, kelas, laporan, cadangan ---------- */
+const saveSch=()=>store.set('gc.school',SCH);
+const slug=t=>'c-'+t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+async function pinHash(pin){
+  const t='gerak-ceria:'+pin;
+  if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=2166136261;for(const ch of t)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return 'f'+h.toString(16);
+}
+const okPin=p=>/^[0-9]{4,6}$/.test(p);
+function keepData(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+
+/* kunci guru: terbuka 20 menit sejak terakhir dipakai, atau sampai tombol Kunci ditekan */
+let openUntil=0,pinThen=null,pinFails=0,pinWaitUntil=0;
+const hasPin=()=>!!(SCH&&SCH.pin);
+const isOpen=()=>!hasPin()||Date.now()<openUntil;
+function touchOpen(){if(hasPin()&&Date.now()<openUntil)openUntil=Date.now()+20*60e3;syncLock()}
+function needPin(fn){if(isOpen()){touchOpen();fn();return}pinThen=fn;$('pinErr').textContent='';$('pinIn').value='';$('pinReset').hidden=true;$('pinForm').hidden=false;$('pinForgot').hidden=false;$('pin').hidden=false;$('pinIn').focus()}
+function syncLock(){const c=$('lockChip');c.hidden=!hasPin()||!isOpen();c.dataset.s='open'}
+$('lockChip').onclick=()=>{openUntil=0;syncLock();if(tab!=='main')goTab('main');setStatus('Menu guru dikunci. Anak sekarang hanya bisa bermain.','ok')};
+setInterval(()=>{if(hasPin()&&openUntil&&Date.now()>=openUntil){openUntil=0;syncLock();if(tab!=='main'&&!(rec.on||rec.count))goTab('main')}},15000);
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(tab!=='main')touchOpen()},{passive:true}));
+$('pinNo').onclick=()=>{$('pin').hidden=true;pinThen=null};
+$('pinForm').onsubmit=async e=>{e.preventDefault();
+  if(Date.now()<pinWaitUntil){$('pinErr').textContent='Terlalu banyak salah. Tunggu '+Math.ceil((pinWaitUntil-Date.now())/1000)+' detik.';return}
+  const v=$('pinIn').value.trim();
+  if(await pinHash(v)===SCH.pin){pinFails=0;openUntil=Date.now()+20*60e3;$('pin').hidden=true;syncLock();const f=pinThen;pinThen=null;f&&f()}
+  else{pinFails++;$('pinIn').value='';$('pinIn').focus();if(pinFails>=5){pinFails=0;pinWaitUntil=Date.now()+30000;$('pinErr').textContent='PIN salah 5 kali. Tunggu 30 detik.'}else $('pinErr').textContent='PIN salah, coba lagi.'}};
+$('pinForgot').onclick=()=>{$('pinForm').hidden=true;$('pinForgot').hidden=true;$('pinReset').hidden=false;$('pinSchool').value='';$('pinNew').value='';$('pinNew2').value='';$('pinErr').textContent='';$('pinSchool').focus()};
+$('pinReset').onsubmit=async e=>{e.preventDefault();const norm=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
+  if(norm($('pinSchool').value)!==norm(SCH.name)){$('pinErr').textContent='Nama sekolah tidak cocok.';return}
+  const a=$('pinNew').value.trim();if(!okPin(a)){$('pinErr').textContent='PIN harus 4–6 angka.';return}
+  if(a!==$('pinNew2').value.trim()){$('pinErr').textContent='PIN tidak sama.';return}
+  SCH.pin=await pinHash(a);saveSch();$('pinErr').textContent='';$('pinReset').hidden=true;$('pinForm').hidden=false;$('pinForgot').hidden=false;$('pinIn').value='';$('pinIn').focus();setStatus('PIN baru tersimpan. Masukkan PIN baru untuk membuka.','ok')};
+
+/* pilih kelas */
+function syncSchool(){
+  $('schoolName').textContent=SCH?SCH.name:'Peraga gerak AI untuk PAUD';
+  document.title=SCH?'Gerak Ceria · '+SCH.name:'Gerak Ceria – Peraga Gerak AI PAUD';
+  const sel=$('klass');sel.innerHTML='';for(const c of CLS()){const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.append(o)}
+  sel.value=curCls;$('klassBox').hidden=CLS().length<2&&!SCH;syncLock();
+}
+function setCls(id){if(game.phase!=='idle')stopGame();curCls=id;kids=roster[id]||(roster[id]=[]);curKid='';if(SCH){SCH.cur=id;saveSch()}
+  $('klass').value=id;renderRoster();syncTurn();$('hCls').dataset.init='';if(tab==='hist')renderHist();setStatus('Kelas '+clsName(id),'ok')}
+$('klass').onchange=()=>setCls($('klass').value);
+
+/* data sekolah */
+function openSetup(first){
+  $('setT').textContent=first?'Selamat datang! Isi data sekolah':'Pengaturan sekolah';
+  $('setLead').textContent=first?'Isi sekali saja. Data ini dipakai di kop laporan dan untuk mengunci menu guru.':'Ubah nama sekolah, guru, kelas atau PIN.';
+  $('sName').value=SCH?.name||'';$('sTeacher').value=SCH?.teacher||'';$('sClasses').value=SCH?CLS().map(c=>c.name).join(', '):'TK A, TK B';
+  $('sPin').value='';$('sPin2').value='';$('sPinLbl').textContent=SCH?.pin?'PIN baru (kosongkan jika tidak diganti)':'PIN guru (4–6 angka)';
+  $('setSkip').textContent=first?'Coba dulu tanpa data sekolah':'Batal';$('setErr').textContent='';$('setup').hidden=false;$('sName').focus()}
+$('setSkip').onclick=()=>{const first=!SCH;$('setup').hidden=true;if(first){store.set('gc.trial',1);if(!store.get('gc.seen',0))showHelp()}};
+$('setForm').onsubmit=async e=>{e.preventDefault();const err=m=>{$('setErr').textContent=m};
+  const name=$('sName').value.trim().replace(/\s+/g,' '),teacher=$('sTeacher').value.trim().replace(/\s+/g,' ');
+  const names=[...new Set($('sClasses').value.split(/[,;\n]/).map(t=>t.trim().replace(/\s+/g,' ').slice(0,20)).filter(Boolean))].slice(0,12);
+  if(!name)return err('Nama sekolah wajib diisi.');if(!names.length)return err('Isi minimal satu kelas.');
+  const p1=$('sPin').value.trim(),p2=$('sPin2').value.trim();
+  if(!SCH?.pin||p1||p2){if(!okPin(p1))return err('PIN harus 4–6 angka.');if(p1!==p2)return err('Kedua PIN tidak sama.')}
+  const first=!SCH,classes=names.map(n=>({id:slug(n)||('c-'+Math.random().toString(36).slice(2,7)),name:n}));
+  if(first){/* murid & nilai dari masa coba pindah ke kelas pertama */
+    const f=classes[0].id;if(roster.k1&&f!=='k1'){roster[f]=[...new Set([...(roster[f]||[]),...roster.k1])];delete roster.k1}
+    let ch=0;for(const h of hist)if(!h.cls||h.cls==='k1'){h.cls=f;ch++}if(ch)store.set('gc.hist',hist);store.set('gc.roster',roster)}
+  SCH=Object.assign(SCH||{created:Date.now()},{name,teacher,classes});
+  if(p1)SCH.pin=await pinHash(p1);
+  if(!classes.some(c=>c.id===SCH.cur))SCH.cur=classes[0].id;saveSch();keepData();
+  $('setup').hidden=true;openUntil=Date.now()+20*60e3;setCls(SCH.cur);syncSchool();
+  setStatus(first?'Data sekolah tersimpan. Menu guru sekarang memakai PIN.':'Pengaturan sekolah tersimpan','ok');
+  if(first&&!store.get('gc.seen',0))showHelp()};
+$('btnSchool').onclick=()=>needPin(()=>openSetup(false));
+
+/* tambah banyak murid */
+$('btnBulk').onclick=()=>needPin(()=>{$('bulkIn').value='';$('bulkInfo').textContent='Akan ditambahkan ke kelas '+clsName(curCls)+'.';$('bulk').hidden=false;$('bulkIn').focus()});
+$('bulkNo').onclick=()=>$('bulk').hidden=true;
+$('bulkOk').onclick=()=>{const add=$('bulkIn').value.split(/[\n,;\t]/).map(t=>t.replace(/^\s*\d+[.)]\s*/,'').trim().replace(/\s+/g,' ').slice(0,30)).filter(Boolean);
+  let n=0;for(const k of add)if(!kids.includes(k)){kids.push(k);n++}saveKids();renderRoster();$('bulk').hidden=true;setStatus(n?n+' murid ditambahkan ke '+clsName(curCls):'Tidak ada nama baru','ok')};
+
+/* laporan perkembangan (cetak / simpan PDF) */
+const LV=v=>v>=75?['BSB','Berkembang Sangat Baik']:v>=55?['BSH','Berkembang Sesuai Harapan']:v>=30?['MB','Mulai Berkembang']:['BB','Belum Berkembang'];
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dfmt=ts=>new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+const mean=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+const LOGO=document.querySelector('.brand svg').outerHTML;
+function kop(){return `<header>${LOGO}<div><h1>${esc(SCH?.name||'Gerak Ceria')}</h1><p>Laporan dari aplikasi Gerak Ceria · peraga gerak AI untuk PAUD</p></div></header>`}
+function sign(){return `<div class="sign"><div><p>Mengetahui,</p><p>Orang tua/wali</p><div class="sp"></div><p>(.................................)</p></div><div><p>${esc(dfmt(Date.now()))}</p><p>Guru kelas</p><div class="sp"></div><p>${esc(SCH?.teacher||'(.................................)')}</p></div></div>`}
+function perRows(){const per=+$('hPer').value;return per?hist.filter(h=>h.ts>=Date.now()-per*864e5):hist}
+function kidPage(name,cls){
+  const rows=perRows().filter(h=>hname(h)===name&&hcls(h)===cls).slice().reverse();if(!rows.length)return'';
+  const by={};rows.forEach(h=>(by[h.move]||(by[h.move]=[])).push(h));
+  const mv=Object.entries(by).map(([m,a])=>({m,n:a.length,best:Math.max(...a.map(h=>h.score)),avg:mean(a.map(h=>h.score)),first:a[0].score}));
+  const overall=mean(mv.map(x=>x.best)),L=LV(overall);
+  const part=k=>mean(rows.map(h=>h[k]).filter(v=>v!=null));const pk=[['Tangan kiri',part('tki')],['Tangan kanan',part('tka')],['Kaki',part('kaki')]].filter(x=>x[1]!=null);
+  const top=mv.slice().sort((a,b)=>b.best-a.best)[0],weak=pk.slice().sort((a,b)=>a[1]-b[1])[0],grow=mv.filter(x=>x.n>1&&x.best-x.first>=10);
+  let nar=`Ananda ${esc(name)} sudah mencoba ${mv.length} gerakan sebanyak ${rows.length} kali. Secara umum kemampuan menirukan gerakannya <b>${L[1].toLowerCase()} (${L[0]})</b>. Gerakan yang paling dikuasai adalah <b>${esc(top.m)}</b> dengan nilai terbaik ${top.best}%.`;
+  if(grow.length)nar+=` Ada kemajuan yang terlihat pada gerakan ${grow.slice(0,3).map(x=>esc(x.m)).join(', ')}.`;
+  if(weak&&weak[1]<55)nar+=` Gerakan ${weak[0].toLowerCase()} masih perlu dilatih lagi, misalnya dengan bermain menirukan gerakan bersama di rumah.`;
+  return `<section class="rp">${kop()}<h2>Laporan perkembangan motorik kasar</h2>
+  <table class="meta"><tr><td>Nama anak</td><td>: <b>${esc(name)}</b></td></tr><tr><td>Kelas</td><td>: ${esc(clsName(cls))}</td></tr><tr><td>Periode</td><td>: ${esc(dfmt(rows[0].ts))} – ${esc(dfmt(rows[rows.length-1].ts))}</td></tr></table>
+  <div class="sum"><div><small>Percobaan</small><b>${rows.length}</b></div><div><small>Gerakan dicoba</small><b>${mv.length}</b></div><div><small>Nilai rata-rata terbaik</small><b>${overall}%</b></div><div><small>Capaian</small><b>${L[0]}</b></div></div>
+  <h3>Nilai tiap gerakan</h3><table><thead><tr><th>Gerakan</th><th class="n">Dicoba</th><th class="n">Nilai pertama</th><th class="n">Nilai terbaik</th><th class="n">Rata-rata</th><th>Capaian</th></tr></thead><tbody>
+  ${mv.map(x=>`<tr><td>${esc(x.m)}</td><td class="n">${x.n}×</td><td class="n">${x.first}%</td><td class="n">${x.best}%</td><td class="n">${x.avg}%</td><td>${LV(x.best)[0]}</td></tr>`).join('')}</tbody></table>
+  ${pk.length?`<h3>Kemiripan per bagian tubuh</h3><table><thead><tr>${pk.map(x=>`<th class="n">${x[0]}</th>`).join('')}</tr></thead><tbody><tr>${pk.map(x=>`<td class="n">${x[1]}% · ${LV(x[1])[0]}</td>`).join('')}</tr></tbody></table>`:''}
+  <h3>Catatan guru</h3><p class="narr">${nar}</p>
+  <p class="key">Keterangan: BSB = Berkembang Sangat Baik (≥75%) · BSH = Berkembang Sesuai Harapan (55–74%) · MB = Mulai Berkembang (30–54%) · BB = Belum Berkembang (&lt;30%). Nilai adalah persen kemiripan gerakan anak dengan contoh, diukur kamera dan AI.</p>
+  ${sign()}</section>`}
+function classPage(cls){
+  const rows=perRows().filter(h=>hcls(h)===cls&&hname(h)!=='Tamu');const names=[...new Set([...(roster[cls]||[]),...rows.map(hname)])];
+  const tr=names.map(n=>{const a=rows.filter(h=>hname(h)===n).slice().reverse();if(!a.length)return `<tr><td>${esc(n)}</td><td class="n">0</td><td class="n">–</td><td class="n">–</td><td>Belum bermain</td></tr>`;
+    const by={};a.forEach(h=>(by[h.move]||(by[h.move]=[])).push(h.score));const ov=mean(Object.values(by).map(v=>Math.max(...v)));
+    return `<tr><td>${esc(n)}</td><td class="n">${a.length}</td><td class="n">${Object.keys(by).length}</td><td class="n">${ov}%</td><td>${LV(ov).join(' · ')}</td></tr>`}).join('');
+  const span=rows.length?`${dfmt(Math.min(...rows.map(h=>h.ts)))} – ${dfmt(Math.max(...rows.map(h=>h.ts)))}`:'–';
+  return `<section class="rp">${kop()}<h2>Rekap perkembangan motorik kasar kelas</h2>
+  <table class="meta"><tr><td>Kelas</td><td>: <b>${esc(clsName(cls))}</b></td></tr><tr><td>Periode</td><td>: ${esc(span)}</td></tr><tr><td>Jumlah murid</td><td>: ${names.length}</td></tr></table>
+  <table><thead><tr><th>Nama anak</th><th class="n">Percobaan</th><th class="n">Gerakan</th><th class="n">Nilai</th><th>Capaian</th></tr></thead><tbody>${tr||'<tr><td colspan="5">Belum ada murid.</td></tr>'}</tbody></table>
+  <p class="key">Nilai = rata-rata dari nilai terbaik setiap gerakan yang sudah dicoba. BSB ≥75% · BSH 55–74% · MB 30–54% · BB &lt;30%.</p>${sign()}</section>`}
+function doPrint(html){if(!html.trim()){setStatus('Belum ada nilai pada periode ini untuk dicetak','err');return}
+  $('print').innerHTML=html;setTimeout(()=>{window.print()},60)}
+function printReport(list){doPrint(list.map(k=>kidPage(k.name,k.cls)).join(''))}
+$('btnRepCls').onclick=()=>{const c=$('hCls').value||curCls;const rows=perRows().filter(h=>hcls(h)===c&&hname(h)!=='Tamu');
+  const names=[...new Set(rows.map(hname))];if(!names.length&&!(roster[c]||[]).length){setStatus('Kelas ini belum punya murid atau nilai','err');return}
+  ask(`Cetak rekap kelas ${clsName(c)} saja, atau rekap + laporan tiap anak (${names.length} anak)?`,()=>doPrint(classPage(c)+names.map(n=>kidPage(n,c)).join('')),'Rekap + tiap anak');
+  $('askNo').textContent='Rekap saja';$('askNo').onclick=()=>{$('ask').hidden=true;$('askNo').textContent='Batal';doPrint(classPage(c))};
+  const y=$('askYes').onclick;$('askYes').onclick=()=>{$('askNo').textContent='Batal';y()}};
+addEventListener('afterprint',()=>{$('print').innerHTML=''});
+
+/* cadangan & pemulihan semua data */
+function syncBk(){const at=store.get('gc.bkAt',0),n=$('bkNote');if(!n)return;
+  const days=at?Math.floor((Date.now()-at)/864e5):null,newer=hist.some(h=>h.ts>at)||moves.length&&!at;
+  n.className='note'+((!at&&hist.length)||(days>=14&&newer)?' warn':'');
+  n.textContent=at?`Cadangan terakhir: ${dfmt(at)}${days?` (${days} hari lalu)`:' (hari ini)'}.${days>=14&&newer?' Sebaiknya cadangkan lagi sekarang.':''}`:(hist.length?'Data belum pernah dicadangkan. Tekan “Cadangkan data” dan simpan filenya di tempat aman.':'Data tersimpan di perangkat ini. Cadangkan secara rutin agar tidak hilang.')}
+$('btnBackup').onclick=()=>{const d=new Date(),tag=d.toISOString().slice(0,10);
+  download(`gerak-ceria-cadangan-${tag}.json`,JSON.stringify({app:'gerak-ceria',kind:'backup',v:2,at:d.getTime(),school:SCH,roster,moves,hist,set:SET}),'application/json');
+  store.set('gc.bkAt',d.getTime());syncBk();setStatus('File cadangan diunduh. Simpan di flashdisk atau Google Drive.','ok')};
+$('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;
+  try{j=JSON.parse(await f.text())}catch(err){setStatus('File cadangan tidak bisa dibaca','err');return}
+  if(j.app!=='gerak-ceria'||j.kind!=='backup'||!Array.isArray(j.hist)){setStatus('Ini bukan file cadangan Gerak Ceria','err');return}
+  ask(`Ganti SEMUA data di perangkat ini dengan cadangan ${j.school?.name?'“'+j.school.name+'” ':''}tanggal ${dfmt(j.at||Date.now())}? (${j.hist.length} nilai, ${(j.moves||[]).length} gerakan rekaman)`,()=>{
+    store.set('gc.school',j.school||null);store.set('gc.roster',j.roster||{});store.set('gc.moves',Array.isArray(j.moves)?j.moves:[]);store.set('gc.hist',j.hist);if(j.set)store.set('gc.set',j.set);
+    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);setStatus('Data dipulihkan, memuat ulang…','ok');setTimeout(()=>location.reload(),600)},'Ya, pulihkan')};
 
 /* ---------- bantuan, keyboard, mulai ---------- */
 function showHelp(){$('help').hidden=false;$('helpOk').focus()}
 $('btnHelp').onclick=showHelp;$('helpOk').onclick=()=>{$('help').hidden=true;store.set('gc.seen',1)};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const id of['ask','result','help'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
+  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||![...document.querySelectorAll('.modal')].every(m=>m.hidden))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(tab==='main'){if(e.code==='Space'){e.preventDefault();$('btnStart').click()}else if(e.key==='f'||e.key==='F')setFocus(!document.body.classList.contains('focus'))}
@@ -1241,8 +1506,8 @@ document.addEventListener('keydown',e=>{
 for(const id of['mvChar','kidChar'])for(const [lab,hero] of [['Hewan',0],['Pahlawan super',1]]){const g=document.createElement('optgroup');g.label=lab;
   for(const [k,n,o] of CH)if(!!o.hero===!!hero){const op=document.createElement('option');op.value=k;op.textContent=n;g.append(op)}$(id).append(g)}
 $('kidChar').value=CHARS[SET.char]?SET.char:'';$('kidChar').onchange=()=>{SET.char=$('kidChar').value;saveSet()};
-syncSound();renderRoster();syncTurn();renderGal();showPct(0);requestAnimationFrame(loop);
-if(!store.get('gc.seen',0))showHelp();
+syncSound();syncSchool();renderRoster();syncTurn();renderGal();showPct(0);requestAnimationFrame(loop);
+if(!SCH&&!store.get('gc.trial',0))openSetup(true);else if(!store.get('gc.seen',0))showHelp();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
