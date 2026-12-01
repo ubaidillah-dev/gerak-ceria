@@ -51,6 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .tools{display:flex;gap:8px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#fff;border:2.5px solid var(--line);font-size:14px;font-weight:800;white-space:nowrap}
 .chip i{width:12px;height:12px;border-radius:50%;background:#f5b800}
+.chip{font-family:inherit;color:inherit;cursor:default}.chip[data-s=err]{cursor:pointer}.chip:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 .chip[data-s=load] i{animation:blink 1s infinite}
 .chip[data-s=ok] i{background:var(--leaf)}.chip[data-s=err] i{background:var(--coral)}
 @keyframes blink{50%{opacity:.25}}
@@ -83,6 +84,7 @@ input[type=text],input:not([type]),select{min-height:46px;padding:8px 12px;borde
 .search input{border:0;min-height:42px;padding:0;outline:none}
 
 /* --- BERMAIN --- */
+.pickjump{display:none!important}
 .play{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;height:calc(100dvh - 98px);min-height:580px}
 .side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:0 4px 6px 0;margin-right:-4px}
 .side .card{padding:14px}
@@ -109,7 +111,7 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 details>summary.h{margin:0}
 
 .stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-height:0}
-.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stage-head{display:flex;align-items:center;gap:10px}.stage-head>div:first-child{margin-right:auto;min-width:0}
 .stage-head small{font-weight:900;color:#1c5fa8;font-size:15px}
 .stage-head h1{font-size:clamp(28px,3.2vw,42px)}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0}
@@ -249,6 +251,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 @media(max-width:1100px){
   .play{grid-template-columns:minmax(0,1fr);height:auto}.side{overflow:visible}
   .stage{order:-1}.duo .cv{flex:none;aspect-ratio:4/3;min-height:0}
+  /* tablet & HP: daftar gerakan jadi rel geser menyamping, semua kartu terlihat tanpa kotak scroll kecil */
+  .mvlist{flex:none;min-height:0;grid-auto-flow:column;grid-auto-columns:minmax(220px,70%);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 10px;overscroll-behavior-x:contain}
+  .mvlist>.mvi{scroll-snap-align:start}
+  .side .card.grow{flex:none;min-height:0}
+  .mvlist>.empty{grid-column:1/-1}
+  .pickjump{display:inline-flex!important}
   .recgrid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
@@ -310,7 +318,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
     <button role="tab" data-tab="hist" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg><span>Nilai anak</span></button>
   </nav>
   <div class="tools">
-    <span class="chip" id="aiChip" data-s="load" role="status"><i></i><span>Memuat AI…</span></span>
+    <button type="button" class="chip" id="aiChip" data-s="load" aria-live="polite"><i></i><span>Memuat AI…</span></button>
     <button class="icon" id="btnSound" aria-pressed="true" aria-label="Suara nyala" title="Suara"><svg class="ic"><use href="#i-sound"/></svg></button>
     <button class="icon" id="btnHelp" aria-label="Cara pakai" title="Cara pakai"><svg class="ic"><use href="#i-help"/></svg></button>
   </div>
@@ -343,6 +351,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
   <div class="stage" id="stage">
     <div class="stage-head">
       <div><small id="turn">Giliran: Tamu</small><h1 id="mvTitle">Gerakan</h1></div>
+      <button class="btn ghost pickjump" id="btnPick" type="button"><svg class="ic"><use href="#i-down"/></svg><span>Ganti gerakan</span></button>
       <button class="btn ghost" id="btnFocus" title="Tombol F"><svg class="ic"><use href="#i-full"/></svg><span>Mode anak</span></button>
     </div>
     <div class="duo">
@@ -443,7 +452,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 <canvas id="confetti"></canvas>
 <video id="vid" playsinline muted style="display:none"></video>
 <script type="module">
-import {PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+/* MediaPipe dimuat belakangan: kalau internet lambat atau CDN gagal, aplikasi tetap bisa dipakai (pilih gerakan, lihat nilai, ekspor) dan AI bisa dicoba lagi. */
+const MP="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 {
 const $=id=>document.getElementById(id);
 const KP=[0,11,12,13,14,15,16,23,24,25,26,27,28];
@@ -807,13 +817,19 @@ function say(t,done){
 
 /* ---------- AI & kamera ---------- */
 let lm=null,vid=$('vid'),camOn=false,lastT=-1,lastLms=null;
+const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 async function initAI(){
-  const fs=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  aiState('load','Memuat AI…');
+  const {PoseLandmarker,FilesetResolver}=await withTimeout(import(MP+"/vision_bundle.mjs"),30000);
+  const fs=await withTimeout(FilesetResolver.forVisionTasks(MP+"/wasm"),30000);
   const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:d},runningMode:"VIDEO",numPoses:1});
   try{lm=await PoseLandmarker.createFromOptions(fs,opts("GPU"))}catch(e){lm=await PoseLandmarker.createFromOptions(fs,opts("CPU"))}
   aiState('ok','AI siap');
 }
-const aiReady=initAI().catch(e=>{aiState('err','AI gagal dimuat');setStatus('AI gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.','err');console.error(e)});
+let aiReady=null;
+function loadAI(){aiReady=initAI().then(()=>true).catch(e=>{lm=null;aiState('err','AI gagal · coba lagi');setStatus('AI gagal dimuat. Periksa koneksi internet, lalu ketuk tombol "AI gagal · coba lagi" di atas.','err');console.warn(e);return false});return aiReady}
+loadAI();
+$('aiChip').addEventListener('click',()=>{if($('aiChip').dataset.s==='err')loadAI()});
 async function startCam(){
   if(camOn&&vid.srcObject)return true;
   try{
@@ -888,7 +904,7 @@ let sel=BUILTIN[0],mvF='all';
 const charName=k=>CHARS[k]?.label||'';
 const charOf=m=>$('kidChar').value||charFor(m.name,m.char);
 function renderGal(){
-  const g=$('gal'),q=$('mvSearch').value.trim().toLowerCase();g.innerHTML='';
+  const g=$('gal'),q=$('mvSearch').value.trim().toLowerCase(),sx=g.scrollLeft;g.innerHTML='';
   if(!allMoves().find(m=>m.id===sel?.id))sel=BUILTIN[0];
   const list=allMoves().filter(m=>(!q||m.name.toLowerCase().includes(q))&&(mvF==='all'||(mvF==='pose'?m.type==='pose':mvF==='move'?m.type!=='pose':!m.builtin)));
   if(!list.length){const p=document.createElement('p');p.className='empty';p.textContent=mvF==='mine'&&!moves.length?'Belum ada rekaman. Buat gerakan sendiri di tab “Rekam gerakan”.':'Gerakan tidak ditemukan.';g.append(p)}
@@ -898,12 +914,13 @@ function renderGal(){
     const cv=document.createElement('canvas'),tx=document.createElement('span'),nb=document.createElement('b'),sm=document.createElement('small');
     tx.className='mvt';nb.textContent=m.name;sm.textContent=`${charName(charFor(m.name,m.char))} · ${dur(m).toFixed(0)} dtk`;tx.append(nb,sm);
     if(m.type==='pose'||!m.builtin){const bd=document.createElement('em');bd.className='badge'+(m.type==='pose'?' pose':'');bd.textContent=m.type==='pose'?'Pose ditahan':'Rekaman guru';tx.append(bd)}
-    b.append(cv,tx);b.onclick=()=>{if(game.phase!=='idle')return;sel=m;renderGal()};g.append(b);
+    b.append(cv,tx);b.onclick=()=>{if(game.phase!=='idle')return;sel=m;renderGal();if(matchMedia('(max-width:1100px)').matches)$('stage').scrollIntoView({behavior:'smooth',block:'start'})};g.append(b);
     requestAnimationFrame(()=>drawAvatar(cv,frameAt(m,dur(m)*.3),m.color,{char:charFor(m.name,m.char),time:1000}));
   }
-  $('mvTitle').textContent=sel.name;
+  $('mvTitle').textContent=sel.name;g.scrollLeft=sx;
 }
 $('mvSearch').oninput=renderGal;
+$('btnPick').onclick=()=>{$('gal').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})};
 segInit('mvFilter',v=>{mvF=v;renderGal()});
 
 /* ---------- permainan ---------- */
@@ -989,7 +1006,7 @@ function setPhaseUI(){
   document.querySelectorAll('.mvi').forEach(x=>x.disabled=run&&x.getAttribute('aria-pressed')!=='true');
 }
 async function startGame(){
-  if(!lm){setStatus('AI masih dimuat, tunggu sebentar…');await aiReady;if(!lm)return}
+  if(!lm){setStatus('AI masih dimuat, tunggu sebentar…');await aiReady;if(!lm){setStatus('AI belum siap. Ketuk "AI gagal · coba lagi" di atas.','err');return}}
   if(!await startCam())return;
   const run=(game.run||0)+1,now=performance.now();
   Object.assign(game,{run,phase:'intro',introDone:false,introMin:now+3000,fr:[],peak:0,hc:[],ema:0,waitSince:0,lastSeen:0,speed:+SET.speed,reps:+SET.reps,mirror:SET.mirror});
