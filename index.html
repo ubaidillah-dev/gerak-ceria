@@ -292,6 +292,22 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* penghitung waktu di layar karakter */
+.tmr{position:absolute;bottom:10px;right:10px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);border:2.5px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;box-shadow:0 3px 0 var(--line);pointer-events:none;z-index:2}
+.tmr svg{width:44px;height:44px;transform:rotate(-90deg);flex:none}
+.tmr circle{fill:none;stroke:#f1e6c6;stroke-width:6}
+.tmr circle.tr{stroke:#22a565;stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:113.1;transition:stroke-dashoffset .25s linear}
+.tmr div{display:grid;line-height:1}
+.tmr b{font:800 26px/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink,#2a2340)}
+.tmr small{font-weight:800;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.tmr[data-s=end] circle.tr{stroke:var(--coral-d)}
+.tmr[data-s=end] b{color:var(--coral-d)}
+.tmr[data-s=end]{animation:tmrp .6s ease-in-out infinite alternate}
+@keyframes tmrp{to{transform:scale(1.07)}}
+body.focus .tmr{bottom:14px;right:14px;transform-origin:bottom right;scale:1.35}
+@media(max-width:640px){.tmr{bottom:6px;right:6px;padding-right:10px}.tmr svg{width:34px;height:34px}.tmr b{font-size:20px}.tmr small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.tmr[data-s=end]{animation:none}}
 /* ===== versi sekolah ===== */
 .klass{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:2px 4px 2px 12px;box-shadow:0 3px 0 var(--line)}
 .klass span{font-weight:800;font-size:14px}
@@ -418,7 +434,7 @@ textarea{resize:vertical;line-height:1.5}
       <button class="btn ghost" id="btnFocus" title="Tombol F"><svg class="ic"><use href="#i-full"/></svg><span>Mode anak</span></button>
     </div>
     <div class="duo">
-      <figure class="pane" id="paneAva"><figcaption>Ikuti aku!</figcaption><div class="cv"><canvas id="cvAva"></canvas><div class="bubble" id="bubble" hidden></div></div></figure>
+      <figure class="pane" id="paneAva"><figcaption>Ikuti aku!</figcaption><div class="cv"><canvas id="cvAva"></canvas><div class="bubble" id="bubble" hidden></div><div class="tmr" id="tmr" role="timer" aria-live="off"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="tr" id="tmrRing" cx="22" cy="22" r="18"/></svg><div><b id="tmrEl">0:00</b><small id="tmrLeft">durasi</small></div></div></div></figure>
       <figure class="pane cam" id="paneKid"><figcaption>Kamu</figcaption><div class="cv"><canvas id="cvKid"></canvas><div class="over" id="kidOver">Tekan Mulai, lalu berdiri di depan kamera</div></div></figure>
     </div>
     <div class="card dock">
@@ -1050,7 +1066,21 @@ segInit('mvFilter',v=>{mvF=v;renderGal()});
 /* ---------- permainan ---------- */
 const game={phase:'idle',t0:0,fr:[],peak:0,ema:0,lastBeep:0,waitSince:0,speed:.75,reps:2,hc:[]};
 let cueKind='',lastCue=0,lastSay=0;
+/* penghitung waktu: berapa detik sudah bergerak dan kapan selesai (detik nyata, sudah termasuk kecepatan) */
+const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function planSecs(){const isPose=sel.type==='pose',d=dur(sel);const sp=game.phase==='idle'?+SET.speed:game.speed,rp=game.phase==='idle'?+SET.reps:game.reps;return isPose?d+1.2:d*rp/sp}
+let tmrKey='';
+function tmrTick(now){
+  const T=planSecs();let el=0,left=T,lab,st='';
+  if(game.phase==='play'){el=Math.min(T,(now-game.t0)/1000);left=T-el;lab=Math.ceil(left)+' dtk lagi';if(left<=3.05)st='end'}
+  else if(game.phase==='idle')lab='durasi';else lab='dari '+mmss(T);
+  const main=game.phase==='idle'?mmss(T):mmss(el),frac=game.phase==='play'?el/T:0,key=main+'|'+lab+'|'+st+'|'+Math.round(frac*100);
+  if(key===tmrKey)return;tmrKey=key;
+  $('tmrEl').textContent=main;$('tmrLeft').textContent=lab;$('tmr').dataset.s=st;$('tmrRing').style.strokeDashoffset=(113.1*(1-frac)).toFixed(1);
+  $('tmr').setAttribute('aria-label',game.phase==='play'?`Sudah ${Math.floor(el)} detik, ${Math.ceil(left)} detik lagi`:`Durasi ${Math.round(T)} detik`);
+}
 function avaTick(now){
+  tmrTick(now);
   const m=sel,d=dur(m);let t;
   if(game.phase==='play'){const el=(now-game.t0)/1000*(m.type==='pose'?1:game.speed);t=m.type==='pose'?0:el%d}
   else if(game.phase==='count'||game.phase==='wait')t=0;
