@@ -1563,7 +1563,9 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   if(j.app!=='gerak-ceria'||j.kind!=='backup'||!Array.isArray(j.hist)){setStatus('Ini bukan file cadangan Gerak Ceria','err');return}
   ask(`Ganti SEMUA data di perangkat ini dengan cadangan ${j.school?.name?'“'+j.school.name+'” ':''}tanggal ${dfmt(j.at||Date.now())}? (${j.hist.length} nilai, ${(j.moves||[]).length} gerakan rekaman)`,()=>{
     store.set('gc.school',j.school||null);store.set('gc.roster',j.roster||{});store.set('gc.moves',Array.isArray(j.moves)?j.moves:[]);store.set('gc.hist',j.hist);if(j.set)store.set('gc.set',j.set);
-    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);if(loggedIn()){store.set('gc.hist',j.hist.map(({sy,...h})=>h));dirty={clr:1,school:1,roster:1,moves:1,scores:1};store.set('gc.dirty',dirty)}reloadLocal();if(hasPin()){openUntil=Date.now()+20*60e3;saveOpen();syncLock()}if(loggedIn())queueSync(300);setStatus(`Data dipulihkan: ${j.hist.length} nilai, ${Object.values(j.roster||{}).reduce((a,b)=>a+b.length,0)} murid`,'ok')},'Ya, pulihkan')};
+    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);if(loggedIn()){store.set('gc.hist',j.hist.map(({sy,...h})=>h));dirty={clr:1,school:1,roster:1,moves:1,scores:1};store.set('gc.dirty',dirty)}reloadLocal();if(hasPin()){openUntil=Date.now()+20*60e3;saveOpen();syncLock()}if(loggedIn())queueSync(300);{const nm=x=>String(x?.name||x||'').trim(),isT=n=>!n||n.toLowerCase()==='tamu'||n==='(tanpa nama)';
+    const kidsN=new Set([...Object.values(j.roster||{}).flat().map(nm),...j.hist.map(nm)].filter(n=>!isT(n))).size,tamuN=j.hist.filter(h=>isT(nm(h))).length;
+    setStatus(`Data dipulihkan: ${kidsN} murid, ${j.hist.length} nilai${tamuN?` (${tamuN} di antaranya dari Tamu)`:''}`,'ok')}},'Ya, pulihkan')};
 
 /* ---------- simpan online (Supabase): satu akun = satu sekolah ----------
    Data tetap disimpan dulu di perangkat (cepat & jalan saat offline), lalu dikirim ke server.
