@@ -224,6 +224,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 
 /* --- modal & toast --- */
 .modal{position:fixed;inset:0;background:rgba(42,35,64,.55);display:grid;place-items:center;padding:16px;z-index:20}
+#ask,#pin{z-index:25}
 .modal>.card{width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow:auto;text-align:center;padding:26px;border-width:3px;box-shadow:0 7px 0 var(--line)}
 .rstars{display:flex;justify-content:center;gap:8px}
 .rstars svg{width:78px;height:78px;color:#e7ddc0;stroke:var(--line);stroke-width:1.4}
@@ -308,6 +309,23 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 body.focus .tmr{bottom:14px;right:14px;transform-origin:bottom right;scale:1.35}
 @media(max-width:640px){.tmr{bottom:6px;right:6px;padding-right:10px}.tmr svg{width:34px;height:34px}.tmr b{font-size:20px}.tmr small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.tmr[data-s=end]{animation:none}}
+
+/* status simpan online */
+.chip.sync{gap:6px}
+.chip.sync i{background:#b9b2a0}
+.chip.sync[data-s=ok] i{background:#22a565}
+.chip.sync[data-s=busy] i{background:#f5b800;animation:blink 1s infinite}
+.chip.sync[data-s=err] i{background:var(--coral-d)}
+.chip.sync[data-s=off]{background:#ffe7a3;cursor:pointer}
+.chip.sync{cursor:pointer}
+@keyframes blink{50%{opacity:.35}}
+.acct{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 12px;border:2px dashed var(--line);border-radius:12px;font-size:14px;font-weight:700}
+.acct .linkb{margin:0}
+.okm{color:#15803d;font-weight:800;margin:6px 0 0;min-height:0}
+.authlinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:6px}
+.muted2{color:var(--muted)!important;display:block;margin:10px auto 0!important}
+#auth input[type=email]{min-height:46px;padding:8px 12px;border-radius:12px;border:2.5px solid var(--line);background:#fff;font:inherit;font-size:16px;width:100%}
+@media(max-width:640px){.chip.sync span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* ===== versi sekolah ===== */
 .klass{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:2px 4px 2px 12px;box-shadow:0 3px 0 var(--line)}
 .klass span{font-weight:800;font-size:14px}
@@ -396,6 +414,7 @@ textarea{resize:vertical;line-height:1.5}
   </nav>
   <div class="tools">
     <button type="button" class="chip lockc" id="lockChip" hidden aria-label="Kunci menu guru" title="Kunci menu guru sebelum anak memakai aplikasi"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Kunci</span></button>
+    <button type="button" class="chip sync" id="syncChip" hidden><i></i><span>Masuk</span></button>
     <button type="button" class="chip" id="aiChip" data-s="load" aria-live="polite"><i></i><span>Memuat AI…</span></button>
     <button class="icon" id="btnSound" aria-pressed="true" aria-label="Suara nyala" title="Suara"><svg class="ic"><use href="#i-sound"/></svg></button>
     <button class="icon" id="btnHelp" aria-label="Cara pakai" title="Cara pakai"><svg class="ic"><use href="#i-help"/></svg></button>
@@ -498,6 +517,7 @@ textarea{resize:vertical;line-height:1.5}
       <button class="btn sm go" id="btnRepCls" type="button"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Cetak laporan kelas</button>
       <button class="btn sm ghost" id="btnBackup" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Cadangkan data</button>
       <label class="btn sm ghost"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Pulihkan<input type="file" id="bkFile" accept=".json,application/json" hidden></label>
+      <button class="btn sm ghost" id="btnLocalUp" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Simpan online</button>
       <button class="btn sm ghost" id="btnSchool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Pengaturan sekolah</button>
     </div>
     <p class="note" id="bkNote"></p>
@@ -530,6 +550,20 @@ textarea{resize:vertical;line-height:1.5}
   <p id="askMsg" style="font-weight:800;font-size:18px;margin:0"></p>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="askNo">Batal</button><button class="btn go" id="askYes">Ya, hapus</button></div>
 </div></div>
+<div class="modal" id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="authT" data-m="in"><div class="card help">
+  <h2 id="authT">Masuk akun sekolah</h2>
+  <p class="note" style="margin-top:0">Dengan akun sekolah, data murid dan nilai tersimpan online: aman walau laptop rusak, dan bisa dibuka dari laptop atau HP lain.</p>
+  <form id="authForm" autocomplete="on" novalidate>
+    <label class="field" id="aSchoolF" hidden><span>Nama sekolah</span><input id="aSchool" maxlength="60" placeholder="Contoh: PAUD Annisa" autocomplete="organization"></label>
+    <label class="field" id="aMailF"><span>Email sekolah</span><input id="aMail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="nama@contoh.com"></label>
+    <label class="field" id="aPassF"><span>Kata sandi</span><input id="aPass" type="password" maxlength="72" autocomplete="current-password"></label>
+    <label class="field" id="aPass2F" hidden><span>Ulangi kata sandi</span><input id="aPass2" type="password" maxlength="72" autocomplete="new-password"></label>
+    <p class="err" id="authErr" role="alert"></p><p class="okm" id="authOk" role="status"></p>
+    <button class="btn go" id="aGo" style="width:100%;margin-top:8px">Masuk</button>
+  </form>
+  <div class="authlinks"><button type="button" class="linkb" id="aSwitch">Belum punya akun? Daftarkan sekolah</button><button type="button" class="linkb" id="aForgot">Lupa kata sandi?</button><button type="button" class="linkb" id="aBack" hidden>Kembali ke Masuk</button></div>
+  <button type="button" class="linkb muted2" id="aLocal">Pakai tanpa akun (data hanya di perangkat ini)</button>
+</div></div>
 <div class="modal" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card help">
   <h2 id="setT">Data sekolah</h2>
   <p class="note" id="setLead" style="margin-top:0">Isi sekali saja. Data ini dipakai di kop laporan dan untuk mengunci menu guru.</p>
@@ -542,6 +576,7 @@ textarea{resize:vertical;line-height:1.5}
       <label class="field"><span>Ulangi PIN</span><input id="sPin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password"></label>
     </div>
     <p class="note">PIN mengunci tab <b>Rekam gerakan</b> dan <b>Nilai anak</b> serta tombol hapus, jadi anak hanya bisa bermain.</p>
+    <div class="acct" id="acctBox" hidden><span>Akun sekolah: <b id="acctMail"></b> · data tersimpan online</span><button type="button" class="linkb" id="btnLogout">Keluar dari akun</button></div>
     <p class="err" id="setErr" role="alert"></p>
     <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="setSkip">Coba dulu tanpa data sekolah</button><button class="btn go" id="setSave">Simpan</button></div>
   </form>
@@ -1193,7 +1228,7 @@ function finishGame(){
   for(const k of['tki','tka','kaki']){if(pv[k]==null)continue;const r=document.createElement('div'),l=document.createElement('span'),tr=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');
     l.textContent=PARTN[k];tr.className='track';tr.dataset.l=pv[k]>=70?'hi':pv[k]>=40?'mid':'';i.style.width=pv[k]+'%';tr.append(i);b.textContent=pv[k]+'%';r.append(l,tr,b);$('rParts').append(r)}
   $('result').hidden=false;$('rAgain').focus();say((curKid?curKid+', ':'')+msg);if(stars>=2)confetti();else beep(440,.3);
-  hist.unshift({ts:Date.now(),name:nm,cls:curCls,move:sel.name,score:final,tki:pv.tki,tka:pv.tka,kaki:pv.kaki});hist=hist.slice(0,20000);store.set('gc.hist',hist);keepData();
+  hist.unshift({id:uuid(),ts:Date.now(),name:nm,cls:curCls,move:sel.name,score:final,tki:pv.tki,tka:pv.tka,kaki:pv.kaki});hist=hist.slice(0,20000);store.set('gc.hist',hist);keepData();
 }
 $('btnStart').onclick=()=>game.phase==='idle'?startGame():stopGame();
 $('rAgain').onclick=()=>{$('result').hidden=true;startGame()};
@@ -1381,7 +1416,7 @@ function renderHist(){
 $('hq').oninput=renderHist;$('hMove').onchange=renderHist;$('hCls').onchange=renderHist;$('hPer').onchange=renderHist;
 $('btnCsv').onclick=()=>{if(!hist.length){setStatus('Belum ada nilai untuk diunduh');return}const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Waktu','Kelas','Nama','Gerakan','Tangan kiri','Tangan kanan','Kaki','Nilai'].join(';')];
   for(const h of hist)lines.push([new Date(h.ts).toLocaleString('id-ID'),clsName(hcls(h)),hname(h),h.move,h.tki??'',h.tka??'',h.kaki??'',h.score].map(q).join(';'));download('nilai-gerak-ceria.csv','﻿'+lines.join('\n'),'text/csv');setStatus('File nilai diunduh','ok')};
-$('btnClr').onclick=()=>needPin(()=>ask('Hapus semua riwayat nilai? Tindakan ini tidak bisa dibatalkan.',()=>{hist=[];store.set('gc.hist',hist);renderHist();setStatus('Riwayat nilai dihapus')}));
+$('btnClr').onclick=()=>needPin(()=>ask('Hapus semua riwayat nilai? Tindakan ini tidak bisa dibatalkan.',()=>{hist=[];if(loggedIn()){dirty.clr=1}store.set('gc.hist',hist);renderHist();setStatus('Riwayat nilai dihapus')}));
 
 /* ---------- versi sekolah: data sekolah, PIN guru, kelas, laporan, cadangan ---------- */
 const saveSch=()=>store.set('gc.school',SCH);
@@ -1429,10 +1464,10 @@ function setCls(id){if(game.phase!=='idle')stopGame();curCls=id;kids=roster[id]|
 $('klass').onchange=()=>setCls($('klass').value);
 
 /* data sekolah */
-function openSetup(first){
+function openSetup(first,preName=''){
   $('setT').textContent=first?'Selamat datang! Isi data sekolah':'Pengaturan sekolah';
   $('setLead').textContent=first?'Isi sekali saja. Data ini dipakai di kop laporan dan untuk mengunci menu guru.':'Ubah nama sekolah, guru, kelas atau PIN.';
-  $('sName').value=SCH?.name||'';$('sTeacher').value=SCH?.teacher||'';$('sClasses').value=SCH?CLS().map(c=>c.name).join(', '):'TK A, TK B';
+  $('sName').value=SCH?.name||preName||'';$('sTeacher').value=SCH?.teacher||'';$('sClasses').value=SCH?CLS().map(c=>c.name).join(', '):'TK A, TK B';
   $('sPin').value='';$('sPin2').value='';$('sPinLbl').textContent=SCH?.pin?'PIN baru (kosongkan jika tidak diganti)':'PIN guru (4–6 angka)';
   $('setSkip').textContent=first?'Coba dulu tanpa data sekolah':'Batal';$('setErr').textContent='';$('setup').hidden=false;$('sName').focus()}
 $('setSkip').onclick=()=>{const first=!SCH;$('setup').hidden=true;if(first){store.set('gc.trial',1);if(!store.get('gc.seen',0))showHelp()}};
@@ -1514,20 +1549,167 @@ function syncBk(){const at=store.get('gc.bkAt',0),n=$('bkNote');if(!n)return;
   n.className='note'+((!at&&hist.length)||(days>=14&&newer)?' warn':'');
   n.textContent=at?`Cadangan terakhir: ${dfmt(at)}${days?` (${days} hari lalu)`:' (hari ini)'}.${days>=14&&newer?' Sebaiknya cadangkan lagi sekarang.':''}`:(hist.length?'Data belum pernah dicadangkan. Tekan “Cadangkan data” dan simpan filenya di tempat aman.':'Data tersimpan di perangkat ini. Cadangkan secara rutin agar tidak hilang.')}
 $('btnBackup').onclick=()=>{const d=new Date(),tag=d.toISOString().slice(0,10);
-  download(`gerak-ceria-cadangan-${tag}.json`,JSON.stringify({app:'gerak-ceria',kind:'backup',v:2,at:d.getTime(),school:SCH,roster,moves,hist,set:SET}),'application/json');
+  download(`gerak-ceria-cadangan-${tag}.json`,JSON.stringify({app:'gerak-ceria',kind:'backup',v:2,at:d.getTime(),school:SCH,roster,moves,hist:hist.map(({sy,...h})=>h),set:SET}),'application/json');
   store.set('gc.bkAt',d.getTime());syncBk();setStatus('File cadangan diunduh. Simpan di flashdisk atau Google Drive.','ok')};
 $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;
   try{j=JSON.parse(await f.text())}catch(err){setStatus('File cadangan tidak bisa dibaca','err');return}
   if(j.app!=='gerak-ceria'||j.kind!=='backup'||!Array.isArray(j.hist)){setStatus('Ini bukan file cadangan Gerak Ceria','err');return}
   ask(`Ganti SEMUA data di perangkat ini dengan cadangan ${j.school?.name?'“'+j.school.name+'” ':''}tanggal ${dfmt(j.at||Date.now())}? (${j.hist.length} nilai, ${(j.moves||[]).length} gerakan rekaman)`,()=>{
     store.set('gc.school',j.school||null);store.set('gc.roster',j.roster||{});store.set('gc.moves',Array.isArray(j.moves)?j.moves:[]);store.set('gc.hist',j.hist);if(j.set)store.set('gc.set',j.set);
-    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);setStatus('Data dipulihkan, memuat ulang…','ok');setTimeout(()=>location.reload(),600)},'Ya, pulihkan')};
+    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);if(loggedIn()){store.set('gc.hist',j.hist.map(({sy,...h})=>h));dirty={clr:1,school:1,roster:1,moves:1,scores:1};store.set('gc.dirty',dirty)}setStatus('Data dipulihkan, memuat ulang…','ok');setTimeout(()=>location.reload(),600)},'Ya, pulihkan')};
+
+/* ---------- simpan online (Supabase): satu akun = satu sekolah ----------
+   Data tetap disimpan dulu di perangkat (cepat & jalan saat offline), lalu dikirim ke server.
+   Masuk di laptop/HP lain = data sekolah ditarik dari server. */
+const SB_URL='https://abwbexpfgrupkimsaugw.supabase.co',SB_KEY='sb_publishable_uIsKQakk50BgGfnoILWz9g_HZm20YxN';
+const CLOUD=!/^__/.test(SB_URL);
+const APP_URL=location.origin+location.pathname;
+let sess=store.get('gc.sess',null),dirty=store.get('gc.dirty',{}),syncing=false,syncT=0,lastSyncOk=store.get('gc.syncAt',0),netDown=false;
+const uid=()=>sess&&sess.user&&sess.user.id;
+const loggedIn=()=>CLOUD&&!!uid();
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+
+async function authReq(path,body,method='POST',token){
+  const r=await fetch(SB_URL+'/auth/v1/'+path,{method,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||j.message||('HTTP '+r.status)),{code:j.error_code||j.code,status:r.status});return j}
+function keepSess(j){sess={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)-60)*1000,user:{id:j.user?.id||sess?.user?.id,email:j.user?.email||sess?.user?.email}};store.set('gc.sess',sess)}
+async function token(){
+  if(!sess)return null;
+  if(Date.now()<sess.expires_at)return sess.access_token;
+  try{keepSess(await authReq('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}));return sess.access_token}
+  catch(e){if(e.status===400||e.status===401){sess=null;store.set('gc.sess',null);syncUI();setStatus('Sesi berakhir. Silakan masuk lagi.','err')}throw e}}
+async function api(path,{method='GET',body,prefer,range}={}){
+  const t=await token();if(!t)throw new Error('belum masuk');
+  const h={apikey:SB_KEY,Authorization:'Bearer '+t};if(body!==undefined)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;if(range)h.Range=range;
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{method,headers:h,body:body!==undefined?JSON.stringify(body):undefined});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.message||('HTTP '+r.status)),{status:r.status})}
+  return r.status===204||method==='DELETE'||!r.headers.get('content-type')?.includes('json')?null:r.json()}
+async function getAll(path){let out=[],from=0;for(;;){const a=await api(path,{range:`${from}-${from+999}`});out=out.concat(a);if(a.length<1000)return out;from+=1000}}
+const inList=a=>'('+a.map(v=>'"'+String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"').join(',')+')';
+
+/* tandai data yang berubah, kirim sebentar lagi */
+const _set=store.set.bind(store);
+store.set=(k,v)=>{const r=_set(k,v);const m={'gc.school':'school','gc.roster':'roster','gc.moves':'moves','gc.hist':'scores'}[k];
+  if(m&&loggedIn()&&!store._quiet){dirty[m]=1;_set('gc.dirty',dirty);queueSync()}return r};
+function markAll(){dirty={school:1,roster:1,moves:1,scores:1};_set('gc.dirty',dirty)}
+function queueSync(ms=1200){clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),ms);syncUI('busy')}
+async function syncNow(){
+  if(!loggedIn()||syncing)return;if(!navigator.onLine){netDown=true;syncUI();return}
+  syncing=true;syncUI('busy');const me=uid();
+  try{
+    if(dirty.clr){await api(`scores?school_id=eq.${me}`,{method:'DELETE'});delete dirty.clr}
+    if(dirty.school&&SCH){await api('schools?on_conflict=id',{method:'POST',prefer:'resolution=merge-duplicates',body:[{id:me,name:SCH.name||'',teacher:SCH.teacher||'',classes:SCH.classes||[],cur:SCH.cur||null,pin:SCH.pin||null,settings:SET,updated_at:new Date().toISOString()}]});delete dirty.school}
+    if(dirty.roster){for(const [cls,names] of Object.entries(roster)){
+        if(names.length)await api('pupils?on_conflict=school_id,cls,name',{method:'POST',prefer:'resolution=ignore-duplicates',body:names.map(name=>({school_id:me,cls,name}))});
+        await api(`pupils?school_id=eq.${me}&cls=eq.${encodeURIComponent(cls)}`+(names.length?`&name=not.in.${encodeURIComponent(inList(names))}`:''),{method:'DELETE'})}
+      const cs=Object.keys(roster);await api(`pupils?school_id=eq.${me}`+(cs.length?`&cls=not.in.${encodeURIComponent(inList(cs))}`:''),{method:'DELETE'});delete dirty.roster}
+    if(dirty.moves){if(moves.length)await api('moves?on_conflict=school_id,id',{method:'POST',prefer:'resolution=merge-duplicates',body:moves.map(m=>({school_id:me,id:m.id,data:m,updated_at:new Date().toISOString()}))});
+      await api(`moves?school_id=eq.${me}`+(moves.length?`&id=not.in.${encodeURIComponent(inList(moves.map(m=>m.id)))}`:''),{method:'DELETE'});delete dirty.moves}
+    if(dirty.scores){let ch=false;for(const h of hist)if(!h.id){h.id=uuid();ch=true}
+      const todo=hist.filter(h=>!h.sy);
+      for(let i=0;i<todo.length;i+=500){const part=todo.slice(i,i+500);
+        await api('scores?on_conflict=id',{method:'POST',prefer:'resolution=ignore-duplicates',body:part.map(h=>({id:h.id,school_id:me,ts:new Date(h.ts).toISOString(),cls:h.cls||null,name:hname(h),move:h.move,score:Math.round(h.score),tki:h.tki??null,tka:h.tka??null,kaki:h.kaki??null}))});
+        part.forEach(h=>h.sy=1);ch=true}
+      if(ch){store._quiet=1;store.set('gc.hist',hist);store._quiet=0}delete dirty.scores}
+    _set('gc.dirty',dirty);lastSyncOk=Date.now();_set('gc.syncAt',lastSyncOk);netDown=false;
+  }catch(e){netDown=!navigator.onLine||e instanceof TypeError;console.warn('sync',e);clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),netDown?30000:60000)}
+  finally{syncing=false;syncUI()}}
+addEventListener('online',()=>{netDown=false;queueSync(300)});addEventListener('offline',()=>{netDown=true;syncUI()});
+
+/* ambil semua data sekolah dari server (dipakai saat masuk di perangkat lain) */
+async function pullAll(){
+  const me=uid();const [sc]=await api(`schools?id=eq.${me}&select=*`);
+  const pu=await getAll(`pupils?school_id=eq.${me}&select=cls,name&order=created_at`);
+  const mv=await getAll(`moves?school_id=eq.${me}&select=data`);
+  const scs=await getAll(`scores?school_id=eq.${me}&select=*&order=ts.desc`);
+  store._quiet=1;
+  SCH=sc&&sc.name?{name:sc.name,teacher:sc.teacher,classes:sc.classes||[],cur:sc.cur,pin:sc.pin,created:Date.parse(sc.created_at)}:null;store.set('gc.school',SCH);
+  roster={};for(const p of pu)(roster[p.cls]||(roster[p.cls]=[])).push(p.name);for(const c of CLS())roster[c.id]=roster[c.id]||[];store.set('gc.roster',roster);
+  moves=mv.map(x=>x.data);store.set('gc.moves',moves);
+  hist=scs.map(r=>({id:r.id,sy:1,ts:Date.parse(r.ts),cls:r.cls||undefined,name:r.name,move:r.move,score:r.score,tki:r.tki,tka:r.tka,kaki:r.kaki}));store.set('gc.hist',hist);
+  if(sc&&sc.settings&&Object.keys(sc.settings).length){Object.assign(SET,sc.settings);store.set('gc.set',SET)}
+  store._quiet=0;dirty={};_set('gc.dirty',dirty);lastSyncOk=Date.now();_set('gc.syncAt',lastSyncOk);
+  curCls=SCH&&CLS().some(c=>c.id===SCH.cur)?SCH.cur:CLS()[0].id;kids=roster[curCls]||(roster[curCls]=[]);curKid='';
+  syncSchool();renderRoster();syncTurn();renderGal();if(tab==='hist')renderHist();if(tab==='guru')renderList();
+}
+
+/* setelah masuk/daftar: data di server dipakai; kalau sekolah baru, data di perangkat ini dikirim ke server */
+async function afterLogin(isNew){
+  syncUI('busy');
+  const [sc]=await api(`schools?id=eq.${uid()}&select=name`);
+  if(sc&&sc.name&&!isNew){await pullAll();setStatus('Data '+sc.name+' dimuat dari server','ok')}
+  else{if(SCH||hist.length||Object.values(roster).some(a=>a.length)||moves.length){hist.forEach(h=>{if(!h.id)h.id=uuid();delete h.sy});markAll();await syncNow()}
+    if(!SCH)openSetup(true,store.get('gc.pendSchool','')||'');else setStatus('Data sekolah sekarang tersimpan online','ok')}
+  syncUI();
+}
+
+/* ----- tampilan: status simpan & layar masuk ----- */
+function syncUI(state){
+  const c=$('syncChip');if(!c)return;
+  if(!CLOUD){c.hidden=true;return}c.hidden=false;
+  let s,t;
+  if(!loggedIn()){s='off';t='Masuk / simpan online'}
+  else if(state==='busy'||syncing){s='busy';t='Menyimpan…'}
+  else if(netDown||!navigator.onLine){s='err';t='Offline · tersimpan di perangkat'}
+  else if(Object.keys(dirty).length){s='busy';t='Menunggu kirim…'}
+  else{s='ok';t='Tersimpan online'}
+  c.dataset.s=s;c.querySelector('span').textContent=t;c.title=loggedIn()?`${sess.user.email}${lastSyncOk?' · terakhir tersimpan '+new Date(lastSyncOk).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}`:'Simpan data sekolah di server agar aman dan bisa dibuka di perangkat lain';
+  const a=$('acctBox');if(a){a.hidden=!loggedIn();if(loggedIn())$('acctMail').textContent=sess.user.email}
+  const lo=$('btnLocalUp');if(lo)lo.hidden=!CLOUD||loggedIn();
+}
+function openAuth(mode='in'){if(!CLOUD)return;setAuthMode(mode);$('authErr').textContent='';$('authOk').textContent='';$('auth').hidden=false;(mode==='up'?$('aSchool'):$('aMail')).focus()}
+function setAuthMode(m){$('auth').dataset.m=m;$('authT').textContent=m==='up'?'Daftarkan sekolah':m==='reset'?'Buat kata sandi baru':m==='forgot'?'Lupa kata sandi':'Masuk akun sekolah';
+  $('aSchoolF').hidden=m!=='up';$('aMailF').hidden=m==='reset';$('aPassF').hidden=m==='forgot';$('aPass2F').hidden=!(m==='up'||m==='reset');
+  $('aGo').textContent=m==='up'?'Daftar':m==='reset'?'Simpan kata sandi':m==='forgot'?'Kirim link reset':'Masuk';
+  $('aSwitch').hidden=m==='reset';$('aSwitch').textContent=m==='up'?'Sudah punya akun? Masuk':'Belum punya akun? Daftarkan sekolah';
+  $('aForgot').hidden=m!=='in';$('aBack').hidden=m!=='forgot';$('aPass').autocomplete=m==='in'?'current-password':'new-password'}
+const authMsg=e=>{const m=(e.message||'').toLowerCase();
+  if(e.code==='email_not_confirmed'||m.includes('not confirmed'))return 'Email belum dikonfirmasi. Buka email dari Supabase lalu klik link konfirmasinya.';
+  if(e.code==='invalid_credentials'||m.includes('invalid login'))return 'Email atau kata sandi salah.';
+  if(e.code==='user_already_exists'||m.includes('already registered'))return 'Email ini sudah terdaftar. Silakan masuk.';
+  if(e.code==='weak_password'||m.includes('password should'))return 'Kata sandi minimal 8 karakter.';
+  if(e.code==='over_email_send_rate_limit'||m.includes('rate limit'))return 'Terlalu banyak permintaan email. Coba lagi beberapa menit lagi.';
+  if(e instanceof TypeError)return 'Tidak ada koneksi internet.';return 'Gagal: '+e.message};
+$('aSwitch').onclick=()=>setAuthMode($('auth').dataset.m==='up'?'in':'up');
+$('aForgot').onclick=()=>setAuthMode('forgot');$('aBack').onclick=()=>setAuthMode('in');
+$('aLocal').onclick=()=>{$('auth').hidden=true;if(!SCH&&!store.get('gc.trial',0))openSetup(true)};
+$('authForm').onsubmit=async e=>{e.preventDefault();const m=$('auth').dataset.m,err=t=>{$('authErr').textContent=t};err('');$('authOk').textContent='';
+  const mail=$('aMail').value.trim().toLowerCase(),pw=$('aPass').value,pw2=$('aPass2').value,sch=$('aSchool').value.trim().replace(/\s+/g,' ');
+  if(m!=='reset'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return err('Email belum benar.');
+  if((m==='up'||m==='reset')&&pw.length<8)return err('Kata sandi minimal 8 karakter.');
+  if((m==='up'||m==='reset')&&pw!==pw2)return err('Kedua kata sandi tidak sama.');
+  if(m==='up'&&!sch)return err('Nama sekolah wajib diisi.');
+  $('aGo').disabled=true;
+  try{
+    if(m==='in'){keepSess(await authReq('token?grant_type=password',{email:mail,password:pw}));$('auth').hidden=true;await afterLogin(false)}
+    else if(m==='up'){store.set('gc.pendSchool',sch);const j=await authReq('signup?redirect_to='+encodeURIComponent(APP_URL),{email:mail,password:pw,data:{school:sch}});
+      if(j.access_token){keepSess(j);$('auth').hidden=true;await afterLogin(true)}
+      else{$('authOk').textContent='Akun dibuat. Buka email '+mail+', klik link konfirmasi, lalu kembali ke sini dan masuk.';setAuthMode('in');$('aMail').value=mail;$('aPass').value=''}}
+    else if(m==='forgot'){await authReq('recover?redirect_to='+encodeURIComponent(APP_URL),{email:mail});$('authOk').textContent='Link untuk membuat kata sandi baru sudah dikirim ke '+mail+'.'}
+    else if(m==='reset'){await authReq('user',{password:pw},'PUT',await token());$('auth').hidden=true;setStatus('Kata sandi baru tersimpan','ok');await afterLogin(false)}
+  }catch(x){err(authMsg(x))}finally{$('aGo').disabled=false}};
+$('syncChip').onclick=()=>{if(!loggedIn())openAuth('in');else if(Object.keys(dirty).length||netDown)syncNow();else setStatus('Semua data sudah tersimpan online ('+sess.user.email+')','ok')};
+$('btnLocalUp').onclick=()=>openAuth('up');
+$('btnLogout').onclick=()=>needPin(()=>{$('setup').hidden=true;const pend=Object.keys(dirty).length;
+  ask(pend?'Masih ada data yang belum terkirim ke server. Tetap keluar? Data yang belum terkirim akan hilang dari perangkat ini.':'Keluar dari akun sekolah di perangkat ini? Data tetap aman di server dan muncul lagi saat masuk.',()=>{
+    authReq('logout',null,'POST',sess.access_token).catch(()=>{});
+    for(const k of['gc.sess','gc.school','gc.roster','gc.moves','gc.hist','gc.dirty','gc.syncAt','gc.bkAt','gc.pendSchool','gc.trial'])localStorage.removeItem(k);
+    location.reload()},'Ya, keluar')});
+
+/* link dari email (konfirmasi pendaftaran / reset kata sandi) membawa token di alamat */
+async function handleAuthLink(){
+  if(!CLOUD||!location.hash.includes('access_token'))return false;
+  const q=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
+  keepSess({access_token:q.get('access_token'),refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600,user:{}});
+  try{const u=await authReq('user',null,'GET',sess.access_token);sess.user={id:u.id,email:u.email};store.set('gc.sess',sess)}catch(e){sess=null;store.set('gc.sess',null);setStatus('Link sudah kedaluwarsa. Silakan masuk atau minta link baru.','err');return true}
+  if(q.get('type')==='recovery'){openAuth('reset');return true}
+  setStatus('Email terkonfirmasi. Selamat datang!','ok');await afterLogin(q.get('type')==='signup');return true}
 
 /* ---------- bantuan, keyboard, mulai ---------- */
 function showHelp(){$('help').hidden=false;$('helpOk').focus()}
 $('btnHelp').onclick=showHelp;$('helpOk').onclick=()=>{$('help').hidden=true;store.set('gc.seen',1)};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
+  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk','auth'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||![...document.querySelectorAll('.modal')].every(m=>m.hidden))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(tab==='main'){if(e.code==='Space'){e.preventDefault();$('btnStart').click()}else if(e.key==='f'||e.key==='F')setFocus(!document.body.classList.contains('focus'))}
@@ -1537,7 +1719,12 @@ for(const id of['mvChar','kidChar'])for(const [lab,hero] of [['Hewan',0],['Pahla
   for(const [k,n,o] of CH)if(!!o.hero===!!hero){const op=document.createElement('option');op.value=k;op.textContent=n;g.append(op)}$(id).append(g)}
 $('kidChar').value=CHARS[SET.char]?SET.char:'';$('kidChar').onchange=()=>{SET.char=$('kidChar').value;saveSet()};
 syncSound();syncSchool();renderRoster();syncTurn();renderGal();showPct(0);requestAnimationFrame(loop);
-if(!SCH&&!store.get('gc.trial',0))openSetup(true);else if(!store.get('gc.seen',0))showHelp();
+syncUI();
+(async()=>{
+  if(await handleAuthLink())return;
+  if(loggedIn()){try{if(Object.keys(dirty).length)await syncNow();if(!Object.keys(dirty).length&&navigator.onLine)await pullAll()}catch(e){console.warn(e)}syncUI();if(!SCH)openSetup(true,store.get('gc.pendSchool',''));return}
+  if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth('up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
+})();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
