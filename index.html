@@ -1076,7 +1076,7 @@ let tab='main';
 function goTab(t){
   if(game.phase!=='idle')stopGame();
   if(rec.on||rec.count)stopRec();
-  tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));
+  tab=t;try{sessionStorage.setItem('gc.tab',t)}catch(e){}document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));
   for(const k of['main','guru','hist'])$('tab-'+k).hidden=k!==t;
   requestAnimationFrame(()=>{if(t==='hist')renderHist();if(t==='guru'){renderList();recUI()}if(t==='main')renderGal()});
 }
@@ -1429,20 +1429,21 @@ const okPin=p=>/^[0-9]{4,6}$/.test(p);
 function keepData(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 
 /* kunci guru: terbuka 20 menit sejak terakhir dipakai, atau sampai tombol Kunci ditekan */
-let openUntil=0,pinThen=null,pinFails=0,pinWaitUntil=0;
+let openUntil=(()=>{try{return +(sessionStorage.getItem('gc.open')||0)}catch(e){return 0}})(),pinThen=null,pinFails=0,pinWaitUntil=0;
+const saveOpen=()=>{try{sessionStorage.setItem('gc.open',String(openUntil))}catch(e){}};
 const hasPin=()=>!!(SCH&&SCH.pin);
 const isOpen=()=>!hasPin()||Date.now()<openUntil;
-function touchOpen(){if(hasPin()&&Date.now()<openUntil)openUntil=Date.now()+20*60e3;syncLock()}
+function touchOpen(){if(hasPin()&&Date.now()<openUntil)openUntil=Date.now()+20*60e3;saveOpen();syncLock()}
 function needPin(fn){if(isOpen()){touchOpen();fn();return}pinThen=fn;$('pinErr').textContent='';$('pinIn').value='';$('pinReset').hidden=true;$('pinForm').hidden=false;$('pinForgot').hidden=false;$('pin').hidden=false;$('pinIn').focus()}
 function syncLock(){const c=$('lockChip');c.hidden=!hasPin()||!isOpen();c.dataset.s='open'}
-$('lockChip').onclick=()=>{openUntil=0;syncLock();if(tab!=='main')goTab('main');setStatus('Menu guru dikunci. Anak sekarang hanya bisa bermain.','ok')};
-setInterval(()=>{if(hasPin()&&openUntil&&Date.now()>=openUntil){openUntil=0;syncLock();if(tab!=='main'&&!(rec.on||rec.count))goTab('main')}},15000);
+$('lockChip').onclick=()=>{openUntil=0;saveOpen();syncLock();if(tab!=='main')goTab('main');setStatus('Menu guru dikunci. Anak sekarang hanya bisa bermain.','ok')};
+setInterval(()=>{if(hasPin()&&openUntil&&Date.now()>=openUntil){openUntil=0;saveOpen();syncLock();if(tab!=='main'&&!(rec.on||rec.count))goTab('main')}},15000);
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(tab!=='main')touchOpen()},{passive:true}));
 $('pinNo').onclick=()=>{$('pin').hidden=true;pinThen=null};
 $('pinForm').onsubmit=async e=>{e.preventDefault();
   if(Date.now()<pinWaitUntil){$('pinErr').textContent='Terlalu banyak salah. Tunggu '+Math.ceil((pinWaitUntil-Date.now())/1000)+' detik.';return}
   const v=$('pinIn').value.trim();
-  if(await pinHash(v)===SCH.pin){pinFails=0;openUntil=Date.now()+20*60e3;$('pin').hidden=true;syncLock();const f=pinThen;pinThen=null;f&&f()}
+  if(await pinHash(v)===SCH.pin){pinFails=0;openUntil=Date.now()+20*60e3;saveOpen();$('pin').hidden=true;syncLock();const f=pinThen;pinThen=null;f&&f()}
   else{pinFails++;$('pinIn').value='';$('pinIn').focus();if(pinFails>=5){pinFails=0;pinWaitUntil=Date.now()+30000;$('pinErr').textContent='PIN salah 5 kali. Tunggu 30 detik.'}else $('pinErr').textContent='PIN salah, coba lagi.'}};
 $('pinForgot').onclick=()=>{$('pinForm').hidden=true;$('pinForgot').hidden=true;$('pinReset').hidden=false;$('pinSchool').value='';$('pinNew').value='';$('pinNew2').value='';$('pinErr').textContent='';$('pinSchool').focus()};
 $('pinReset').onsubmit=async e=>{e.preventDefault();const norm=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
@@ -1483,7 +1484,7 @@ $('setForm').onsubmit=async e=>{e.preventDefault();const err=m=>{$('setErr').tex
   SCH=Object.assign(SCH||{created:Date.now()},{name,teacher,classes});
   if(p1)SCH.pin=await pinHash(p1);
   if(!classes.some(c=>c.id===SCH.cur))SCH.cur=classes[0].id;saveSch();keepData();
-  $('setup').hidden=true;openUntil=Date.now()+20*60e3;setCls(SCH.cur);syncSchool();
+  $('setup').hidden=true;openUntil=Date.now()+20*60e3;saveOpen();setCls(SCH.cur);syncSchool();
   setStatus(first?'Data sekolah tersimpan. Menu guru sekarang memakai PIN.':'Pengaturan sekolah tersimpan','ok');
   if(first&&!store.get('gc.seen',0))showHelp()};
 $('btnSchool').onclick=()=>needPin(()=>openSetup(false));
@@ -1543,6 +1544,13 @@ $('btnRepCls').onclick=()=>{const c=$('hCls').value||curCls;const rows=perRows()
 addEventListener('afterprint',()=>{$('print').innerHTML=''});
 
 /* cadangan & pemulihan semua data */
+function reloadLocal(){
+  SCH=store.get('gc.school',null);roster=store.get('gc.roster',null)||{};moves=store.get('gc.moves',[])||[];hist=store.get('gc.hist',[])||[];
+  const st=store.get('gc.set',null);if(st)Object.assign(SET,st);
+  for(const c of CLS())roster[c.id]=roster[c.id]||[];
+  curCls=SCH&&CLS().some(c=>c.id===SCH.cur)?SCH.cur:CLS()[0].id;kids=roster[curCls];curKid='';$('hCls').dataset.init='';
+  syncSchool();renderRoster();syncTurn();renderGal();if(tab==='hist')renderHist();if(tab==='guru')renderList();syncBk();
+}
 function syncBk(){const at=store.get('gc.bkAt',0),n=$('bkNote');if(!n)return;
   const days=at?Math.floor((Date.now()-at)/864e5):null,newer=hist.some(h=>h.ts>at)||moves.length&&!at;
   n.className='note'+((!at&&hist.length)||(days>=14&&newer)?' warn':'');
@@ -1555,7 +1563,7 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   if(j.app!=='gerak-ceria'||j.kind!=='backup'||!Array.isArray(j.hist)){setStatus('Ini bukan file cadangan Gerak Ceria','err');return}
   ask(`Ganti SEMUA data di perangkat ini dengan cadangan ${j.school?.name?'“'+j.school.name+'” ':''}tanggal ${dfmt(j.at||Date.now())}? (${j.hist.length} nilai, ${(j.moves||[]).length} gerakan rekaman)`,()=>{
     store.set('gc.school',j.school||null);store.set('gc.roster',j.roster||{});store.set('gc.moves',Array.isArray(j.moves)?j.moves:[]);store.set('gc.hist',j.hist);if(j.set)store.set('gc.set',j.set);
-    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);if(loggedIn()){store.set('gc.hist',j.hist.map(({sy,...h})=>h));dirty={clr:1,school:1,roster:1,moves:1,scores:1};store.set('gc.dirty',dirty)}setStatus('Data dipulihkan, memuat ulang…','ok');setTimeout(()=>location.reload(),600)},'Ya, pulihkan')};
+    store.set('gc.bkAt',j.at||Date.now());store.set('gc.seen',1);if(loggedIn()){store.set('gc.hist',j.hist.map(({sy,...h})=>h));dirty={clr:1,school:1,roster:1,moves:1,scores:1};store.set('gc.dirty',dirty)}reloadLocal();if(hasPin()){openUntil=Date.now()+20*60e3;saveOpen();syncLock()}if(loggedIn())queueSync(300);setStatus(`Data dipulihkan: ${j.hist.length} nilai, ${Object.values(j.roster||{}).reduce((a,b)=>a+b.length,0)} murid`,'ok')},'Ya, pulihkan')};
 
 /* ---------- simpan online (Supabase): satu akun = satu sekolah ----------
    Data tetap disimpan dulu di perangkat (cepat & jalan saat offline), lalu dikirim ke server.
@@ -1822,9 +1830,11 @@ for(const id of['mvChar','kidChar'])for(const [lab,hero] of [['Hewan',0],['Pahla
 $('kidChar').value=CHARS[SET.char]?SET.char:'';$('kidChar').onchange=()=>{SET.char=$('kidChar').value;saveSet()};
 syncSound();syncSchool();renderRoster();syncTurn();renderGal();showPct(0);requestAnimationFrame(loop);
 syncUI();
+function restoreTab(){let t='main';try{t=sessionStorage.getItem('gc.tab')||'main'}catch(e){}if(t!=='main'&&tab==='main'&&$('tab-'+t)&&isOpen()&&!document.querySelector('.modal:not([hidden])'))goTab(t)}
+restoreTab();
 (async()=>{
   if(await handleAuthLink())return;
-  if(loggedIn()){try{if(Object.keys(dirty).length)await syncNow();if(!Object.keys(dirty).length&&navigator.onLine)await pullAll()}catch(e){console.warn(e)}syncUI();if(!SCH)openSetup(true,store.get('gc.pendSchool',''));return}
+  if(loggedIn()){try{if(Object.keys(dirty).length)await syncNow();if(!Object.keys(dirty).length&&navigator.onLine)await pullAll()}catch(e){console.warn(e)}syncUI();restoreTab();if(!SCH)openSetup(true,store.get('gc.pendSchool',''));return}
   if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth('up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
