@@ -353,6 +353,8 @@ body.focus .tmr{bottom:14px;right:14px;transform-origin:bottom right;scale:1.35}
 #mtx thead th:first-child{z-index:3;background:#fff8e1}
 #mtx td.e{color:#b9b2a0}
 #mtx td.avg{font-weight:800}
+#mtx td.cap{white-space:normal;min-width:170px;text-align:left;font-weight:700}
+.kpi .dist{flex-direction:column;align-items:flex-start}
 #mtx .nm{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--sky-d);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
 #mtx .nm:focus-visible{outline:3px solid var(--sky-d);outline-offset:2px;border-radius:4px}
 #mtx small{display:block;font-weight:700;color:var(--muted);font-size:11.5px}
@@ -561,7 +563,7 @@ textarea{resize:vertical;line-height:1.5}
   <div class="card">
     <div class="lib-head"><h2 class="h">Rekap kelas</h2>
       <div class="act"><label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="hq" placeholder="Cari nama…" aria-label="Cari nama anak"></label></div></div>
-    <p class="legend"><span class="lv BSB">BSB ≥75%</span><span class="lv BSH">BSH 55–74%</span><span class="lv MB">MB 30–54%</span><span class="lv BB">BB &lt;30%</span><span class="muted">Angka = nilai terbaik anak pada gerakan itu. Ketuk nama untuk laporan anak.</span></p>
+    <p class="legend"><span class="lv BSB">BSB (Berkembang Sangat Baik) ≥75%</span><span class="lv BSH">BSH (Berkembang Sesuai Harapan) 55–74%</span><span class="lv MB">MB (Mulai Berkembang) 30–54%</span><span class="lv BB">BB (Belum Berkembang) &lt;30%</span><span class="muted">Angka = nilai terbaik anak pada gerakan itu. Ketuk nama untuk laporan anak.</span></p>
     <div class="mtx" id="mtxWrap"><table id="mtx"></table></div>
   </div>
   <details class="card lib">
@@ -1496,6 +1498,7 @@ $('bulkOk').onclick=()=>{const add=$('bulkIn').value.split(/[\n,;\t]/).map(t=>t.
   let n=0;for(const k of add)if(!kids.includes(k)){kids.push(k);n++}saveKids();renderRoster();$('bulk').hidden=true;setStatus(n?n+' murid ditambahkan ke '+clsName(curCls):'Tidak ada nama baru','ok')};
 
 /* laporan perkembangan (cetak / simpan PDF) */
+const LVF=v=>{const l=LV(v);return `${l[0]} (${l[1]})`};
 const LV=v=>v>=75?['BSB','Berkembang Sangat Baik']:v>=55?['BSH','Berkembang Sesuai Harapan']:v>=30?['MB','Mulai Berkembang']:['BB','Belum Berkembang'];
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dfmt=ts=>new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
@@ -1516,10 +1519,10 @@ function kidPage(name,cls){
   if(weak&&weak[1]<55)nar+=` Gerakan ${weak[0].toLowerCase()} masih perlu dilatih lagi, misalnya dengan bermain menirukan gerakan bersama di rumah.`;
   return `<section class="rp">${kop()}<h2>Laporan perkembangan motorik kasar</h2>
   <table class="meta"><tr><td>Nama anak</td><td>: <b>${esc(name)}</b></td></tr><tr><td>Kelas</td><td>: ${esc(clsName(cls))}</td></tr><tr><td>Periode</td><td>: ${esc(dfmt(rows[0].ts))} – ${esc(dfmt(rows[rows.length-1].ts))}</td></tr></table>
-  <div class="sum"><div><small>Percobaan</small><b>${rows.length}</b></div><div><small>Gerakan dicoba</small><b>${mv.length}</b></div><div><small>Nilai rata-rata terbaik</small><b>${overall}%</b></div><div><small>Capaian</small><b>${L[0]}</b></div></div>
+  <div class="sum"><div><small>Percobaan</small><b>${rows.length}</b></div><div><small>Gerakan dicoba</small><b>${mv.length}</b></div><div><small>Nilai rata-rata terbaik</small><b>${overall}%</b></div><div><small>Capaian</small><b>${L[0]}</b><small>${L[1]}</small></div></div>
   <h3>Nilai tiap gerakan</h3><table><thead><tr><th>Gerakan</th><th class="n">Dicoba</th><th class="n">Nilai pertama</th><th class="n">Nilai terbaik</th><th class="n">Rata-rata</th><th>Capaian</th></tr></thead><tbody>
-  ${mv.map(x=>`<tr><td>${esc(x.m)}</td><td class="n">${x.n}×</td><td class="n">${x.first}%</td><td class="n">${x.best}%</td><td class="n">${x.avg}%</td><td>${LV(x.best)[0]}</td></tr>`).join('')}</tbody></table>
-  ${pk.length?`<h3>Kemiripan per bagian tubuh</h3><table><thead><tr>${pk.map(x=>`<th class="n">${x[0]}</th>`).join('')}</tr></thead><tbody><tr>${pk.map(x=>`<td class="n">${x[1]}% · ${LV(x[1])[0]}</td>`).join('')}</tr></tbody></table>`:''}
+  ${mv.map(x=>`<tr><td>${esc(x.m)}</td><td class="n">${x.n}×</td><td class="n">${x.first}%</td><td class="n">${x.best}%</td><td class="n">${x.avg}%</td><td>${LVF(x.best)}</td></tr>`).join('')}</tbody></table>
+  ${pk.length?`<h3>Kemiripan per bagian tubuh</h3><table><thead><tr>${pk.map(x=>`<th class="n">${x[0]}</th>`).join('')}</tr></thead><tbody><tr>${pk.map(x=>`<td class="n">${x[1]}% · ${LVF(x[1])}</td>`).join('')}</tr></tbody></table>`:''}
   <h3>Catatan guru</h3><p class="narr">${nar}</p>
   <p class="key">Keterangan: BSB = Berkembang Sangat Baik (≥75%) · BSH = Berkembang Sesuai Harapan (55–74%) · MB = Mulai Berkembang (30–54%) · BB = Belum Berkembang (&lt;30%). Nilai adalah persen kemiripan gerakan anak dengan contoh, diukur kamera dan AI.</p>
   ${sign()}</section>`}
@@ -1532,7 +1535,7 @@ function classPage(cls){
   return `<section class="rp">${kop()}<h2>Rekap perkembangan motorik kasar kelas</h2>
   <table class="meta"><tr><td>Kelas</td><td>: <b>${esc(clsName(cls))}</b></td></tr><tr><td>Periode</td><td>: ${esc(span)}</td></tr><tr><td>Jumlah murid</td><td>: ${names.length}</td></tr></table>
   <table><thead><tr><th>Nama anak</th><th class="n">Percobaan</th><th class="n">Gerakan</th><th class="n">Nilai</th><th>Capaian</th></tr></thead><tbody>${tr||'<tr><td colspan="5">Belum ada murid.</td></tr>'}</tbody></table>
-  <p class="key">Nilai = rata-rata dari nilai terbaik setiap gerakan yang sudah dicoba. BSB ≥75% · BSH 55–74% · MB 30–54% · BB &lt;30%.</p>${sign()}</section>`}
+  <p class="key">Nilai = rata-rata dari nilai terbaik setiap gerakan yang sudah dicoba. BSB = Berkembang Sangat Baik (≥75%) · BSH = Berkembang Sesuai Harapan (55–74%) · MB = Mulai Berkembang (30–54%) · BB = Belum Berkembang (&lt;30%).</p>${sign()}</section>`}
 function doPrint(html){if(!html.trim()){setStatus('Belum ada nilai pada periode ini untuk dicetak','err');return}
   $('print').innerHTML=html;setTimeout(()=>{window.print()},60)}
 function printReport(list){doPrint(list.map(k=>kidPage(k.name,k.cls)).join(''))}
@@ -1742,7 +1745,7 @@ function renderHist(){
   kpi('Murid di '+clsName(cls),String(M.kids.length));
   kpi('Sudah bermain · '+perLabel().toLowerCase(),played.length+' anak');
   kpi('Rata-rata kelas',classAvg==null?'–':classAvg+'%',classAvg==null?'':`<small>${LV(classAvg)[1]}</small>`);
-  kpi('Sebaran capaian',played.length?'':'–',played.length?`<div class="dist">${Object.entries(dist).map(([k,v])=>`<span class="lv ${k}">${k} ${v}</span>`).join('')}</div>`:'');
+  kpi('Sebaran capaian',played.length?'':'–',played.length?`<div class="dist">${Object.entries(dist).map(([k,v])=>`<span class="lv ${k}">${k} (${{BSB:'Berkembang Sangat Baik',BSH:'Berkembang Sesuai Harapan',MB:'Mulai Berkembang',BB:'Belum Berkembang'}[k]}): ${v} anak</span>`).join('')}</div>`:'');
   /* sudah / belum bermain */
   const when=$('attWhen').dataset.v,s2=sinceOf(when),names=[...new Set([...(roster[cls]||[])])];
   const cnt={};hist.forEach(h=>{if(hcls(h)===cls&&h.ts>=s2&&hname(h)!=='Tamu')cnt[hname(h)]=(cnt[hname(h)]||0)+1});
@@ -1764,7 +1767,7 @@ function renderHist(){
     tr.append(td0);
     for(const m of M.moves){const td=document.createElement('td');const v=k.best[m];if(v==null){td.textContent='–';td.className='e'}else{td.textContent=Math.round(v)+'%';td.className=LV(v)[0];td.title=`${k.name} · ${m}: terbaik ${Math.round(v)}% dari ${k.tries[m]}× mencoba (${LV(v)[1]})`}tr.append(td)}
     const ta=document.createElement('td');ta.className='avg'+(k.avg!=null?' '+LV(k.avg)[0]:' e');ta.textContent=k.avg==null?'–':k.avg+'%';tr.append(ta);
-    const tc=document.createElement('td');tc.textContent=k.avg==null?'Belum bermain':LV(k.avg)[0];tr.append(tc);tb.append(tr)}
+    const tc=document.createElement('td');tc.textContent=k.avg==null?'Belum bermain':LVF(k.avg);tc.className='cap';tr.append(tc);tb.append(tr)}
   if(!list.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=M.moves.length+3;td.className='e';td.textContent=q?'Tidak ada nama yang cocok.':'Kelas ini belum punya murid. Tambahkan murid di tab Bermain.';tr.append(td);tb.append(tr)}
   T.append(tb);
   /* riwayat lengkap */
@@ -1805,14 +1808,14 @@ function buildXlsx(sheets){
 $('btnXlsx').onclick=()=>{
   const cls=$('hCls').value||curCls,since=sinceOf($('hPer').value),M=matrixData(cls,since);
   if(!M.kids.length&&!M.rows.length){setStatus('Kelas ini belum punya murid atau nilai','err');return}
-  const head=[{v:'Nama anak',s:2},{v:'Jumlah percobaan',s:2},...M.moves.map(m=>({v:m,s:2})),{v:'Rata-rata',s:2},{v:'Capaian',s:2},{v:'Keterangan',s:2}];
+  const head=[{v:'Nama anak',s:2},{v:'Jumlah percobaan',s:2},...M.moves.map(m=>({v:m,s:2})),{v:'Rata-rata',s:2},{v:'Capaian',s:2}];
   const info=[[{v:(SCH?.name||'Gerak Ceria')+' · Rekap perkembangan motorik kasar',s:1}],[`Kelas: ${clsName(cls)}`,'',`Periode: ${perLabel()}`,'',`Guru: ${SCH?.teacher||'-'}`,'',`Diunduh: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`],[]];
-  const body=M.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'id')).map(k=>[{v:k.name,s:7},{v:k.n,s:7},...M.moves.map(m=>k.best[m]==null?{v:'',s:7}:{v:Math.round(k.best[m]),s:XS[LV(k.best[m])[0]]}),k.avg==null?{v:'',s:7}:{v:k.avg,s:XS[LV(k.avg)[0]]},{v:k.avg==null?'Belum bermain':LV(k.avg)[0],s:k.avg==null?7:XS[LV(k.avg)[0]]},{v:k.avg==null?'':LV(k.avg)[1],s:7}]);
-  const foot=[[],['Nilai dalam persen (%) = nilai terbaik anak pada gerakan itu. BSB ≥75 · BSH 55–74 · MB 30–54 · BB <30.']];
-  const sheet1={name:'Rekap '+clsName(cls),rows:[...info,head,...body,...foot],widths:[22,11,...M.moves.map(()=>13),11,14,28]};
+  const body=M.kids.slice().sort((a,b)=>a.name.localeCompare(b.name,'id')).map(k=>[{v:k.name,s:7},{v:k.n,s:7},...M.moves.map(m=>k.best[m]==null?{v:'',s:7}:{v:Math.round(k.best[m]),s:XS[LV(k.best[m])[0]]}),k.avg==null?{v:'',s:7}:{v:k.avg,s:XS[LV(k.avg)[0]]},{v:k.avg==null?'Belum bermain':LVF(k.avg),s:k.avg==null?7:XS[LV(k.avg)[0]]}]);
+  const foot=[[],['Nilai dalam persen (%) = nilai terbaik anak pada gerakan itu.'],['BSB = Berkembang Sangat Baik (≥75) · BSH = Berkembang Sesuai Harapan (55–74) · MB = Mulai Berkembang (30–54) · BB = Belum Berkembang (<30)']];
+  const sheet1={name:'Rekap '+clsName(cls),rows:[...info,head,...body,...foot],widths:[22,11,...M.moves.map(()=>13),11,34]};
   const det=hist.filter(h=>hcls(h)===cls&&h.ts>=since).slice().reverse();
   const sheet2={name:'Riwayat',rows:[[{v:'Riwayat percobaan · '+clsName(cls),s:1}],[],[],[{v:'Tanggal',s:2},{v:'Jam',s:2},{v:'Nama anak',s:2},{v:'Gerakan',s:2},{v:'Tangan kiri',s:2},{v:'Tangan kanan',s:2},{v:'Kaki',s:2},{v:'Nilai',s:2},{v:'Capaian',s:2}],
-    ...det.map(h=>{const d=new Date(h.ts);return[{v:d.toLocaleDateString('id-ID'),s:7},{v:d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),s:7},{v:hname(h),s:7},{v:h.move,s:7},h.tki==null?{v:'',s:7}:{v:h.tki,s:7},h.tka==null?{v:'',s:7}:{v:h.tka,s:7},h.kaki==null?{v:'',s:7}:{v:h.kaki,s:7},{v:Math.round(h.score),s:XS[LV(h.score)[0]]},{v:LV(h.score)[0],s:XS[LV(h.score)[0]]}]})],widths:[12,8,22,20,12,13,9,9,10]};
+    ...det.map(h=>{const d=new Date(h.ts);return[{v:d.toLocaleDateString('id-ID'),s:7},{v:d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),s:7},{v:hname(h),s:7},{v:h.move,s:7},h.tki==null?{v:'',s:7}:{v:h.tki,s:7},h.tka==null?{v:'',s:7}:{v:h.tka,s:7},h.kaki==null?{v:'',s:7}:{v:h.kaki,s:7},{v:Math.round(h.score),s:XS[LV(h.score)[0]]},{v:LVF(h.score),s:XS[LV(h.score)[0]]}]})],widths:[12,8,22,20,12,13,9,9,34]};
   const f=`rekap-${(SCH?.name||'gerak-ceria')}-${clsName(cls)}-${new Date().toISOString().slice(0,10)}.xlsx`.toLowerCase().replace(/[^a-z0-9.-]+/g,'-');
   const a=document.createElement('a');a.href=URL.createObjectURL(buildXlsx([sheet1,sheet2]));a.download=f;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   setStatus('File Excel diunduh: '+f,'ok')};
