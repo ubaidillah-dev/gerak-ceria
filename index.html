@@ -224,7 +224,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 
 /* --- modal & toast --- */
 .modal{position:fixed;inset:0;background:rgba(42,35,64,.55);display:grid;place-items:center;padding:16px;z-index:20}
-#ask,#pin{z-index:25}
+#ask,#pin{z-index:25}#acct{z-index:22}
 .modal>.card{width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow:auto;text-align:center;padding:26px;border-width:3px;box-shadow:0 7px 0 var(--line)}
 .rstars{display:flex;justify-content:center;gap:8px}
 .rstars svg{width:78px;height:78px;color:#e7ddc0;stroke:var(--line);stroke-width:1.4}
@@ -362,6 +362,18 @@ body.focus .tmr{bottom:14px;right:14px;transform-origin:bottom right;scale:1.35}
 .kpi .dist{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .kpi .dist span{font-size:12px;padding:1px 6px;border-radius:6px;font-weight:800}
 @media(max-width:640px){.att .attg{grid-template-columns:1fr}.panel .hbar .act{width:100%}.panel .hbar .field.inl{flex:1 1 140px;min-width:0}}
+
+/* menu akun */
+.acard{display:flex;align-items:center;gap:12px;padding:12px;border:2.5px solid var(--line);border-radius:14px;background:#fff}
+.acard .ava{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--sky-d);color:#fff;font:800 22px "Baloo 2",sans-serif;flex:none}
+.acard div:last-child{display:grid;min-width:0}
+.acard b{font-size:17px}.acard span{color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.acst{font-weight:800;margin:10px 0 4px}
+.acst[data-s=ok]{color:#15803d}.acst[data-s=err]{color:var(--coral-d)}.acst[data-s=busy]{color:#9a5b00}
+.acwhy{margin:6px 0 14px;padding-left:20px;font-size:14px;line-height:1.5}
+.acbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:520px){.acbtn{grid-template-columns:1fr}}
+.chip.sync[data-s=ok],.chip.sync[data-s=busy],.chip.sync[data-s=err]{cursor:pointer}
 /* ===== versi sekolah ===== */
 .klass{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:2px 4px 2px 12px;box-shadow:0 3px 0 var(--line)}
 .klass span{font-weight:800;font-size:14px}
@@ -552,6 +564,7 @@ textarea{resize:vertical;line-height:1.5}
       <button class="btn sm go" id="btnXlsx" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Unduh Excel</button>
       <button class="btn sm go" id="btnRepCls" type="button"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Cetak / PDF</button>
       <button class="btn sm ghost" id="btnSchool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Pengaturan</button>
+      <button class="btn sm ghost" id="btnAcct" type="button" hidden>Akun &amp; keluar</button>
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -592,6 +605,25 @@ textarea{resize:vertical;line-height:1.5}
 <div class="modal" id="ask" hidden role="dialog" aria-modal="true"><div class="card">
   <p id="askMsg" style="font-weight:800;font-size:18px;margin:0"></p>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="askNo">Batal</button><button class="btn go" id="askYes">Ya, hapus</button></div>
+</div></div>
+<div class="modal" id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="acctT"><div class="card help">
+  <h2 id="acctT">Akun sekolah</h2>
+  <div class="acard">
+    <div class="ava" aria-hidden="true" id="acAva">P</div>
+    <div><b id="acSchool">–</b><span id="acMail">–</span></div>
+  </div>
+  <p class="acst" id="acState"></p>
+  <ul class="acwhy">
+    <li><b>Masuk</b> di laptop atau HP lain dengan email ini, maka semua data sekolah ikut muncul.</li>
+    <li><b>Lupa kata sandi?</b> Link untuk membuat kata sandi baru dikirim ke email ini.</li>
+    <li>Data murid dan nilai tersimpan di server atas nama email ini, jadi aman walau laptop rusak.</li>
+  </ul>
+  <div class="acbtn">
+    <button type="button" class="btn ghost" id="acSync"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Simpan sekarang</button>
+    <button type="button" class="btn ghost" id="acSwitch">Ganti akun</button>
+    <button type="button" class="btn go" id="acOut">Keluar</button>
+  </div>
+  <button type="button" class="linkb muted2" id="acClose">Tutup</button>
 </div></div>
 <div class="modal" id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="authT" data-m="in"><div class="card help">
   <h2 id="authT">Masuk akun sekolah</h2>
@@ -1668,6 +1700,8 @@ function syncUI(state){
   c.dataset.s=s;c.querySelector('span').textContent=t;c.title=loggedIn()?`${sess.user.email}${lastSyncOk?' · terakhir tersimpan '+new Date(lastSyncOk).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}`:'Simpan data sekolah di server agar aman dan bisa dibuka di perangkat lain';
   const a=$('acctBox');if(a){a.hidden=!loggedIn();if(loggedIn())$('acctMail').textContent=sess.user.email}
   const lo=$('btnLocalUp');if(lo)lo.hidden=!CLOUD||loggedIn();
+  if($('acct')&&!$('acct').hidden&&loggedIn())acctState();
+  if($('btnAcct'))$('btnAcct').hidden=!loggedIn();
 }
 function openAuth(mode='in'){if(!CLOUD)return;setAuthMode(mode);$('authErr').textContent='';$('authOk').textContent='';$('auth').hidden=false;(mode==='up'?$('aSchool'):$('aMail')).focus()}
 function setAuthMode(m){$('auth').dataset.m=m;$('authT').textContent=m==='up'?'Daftarkan sekolah':m==='reset'?'Buat kata sandi baru':m==='forgot'?'Lupa kata sandi':'Masuk akun sekolah';
@@ -1701,13 +1735,25 @@ $('authForm').onsubmit=async e=>{e.preventDefault();const m=$('auth').dataset.m,
     else if(m==='forgot'){await authReq('recover?redirect_to='+encodeURIComponent(APP_URL),{email:mail});$('authOk').textContent='Link untuk membuat kata sandi baru sudah dikirim ke '+mail+'.'}
     else if(m==='reset'){await authReq('user',{password:pw},'PUT',await token());$('auth').hidden=true;setStatus('Kata sandi baru tersimpan','ok');await afterLogin(false)}
   }catch(x){err(authMsg(x))}finally{$('aGo').disabled=false}};
-$('syncChip').onclick=()=>{if(!loggedIn())openAuth('in');else if(Object.keys(dirty).length||netDown)syncNow();else setStatus('Semua data sudah tersimpan online ('+sess.user.email+')','ok')};
-$('btnLocalUp').onclick=()=>openAuth('up');
-$('btnLogout').onclick=()=>needPin(()=>{$('setup').hidden=true;const pend=Object.keys(dirty).length;
-  ask(pend?'Masih ada data yang belum terkirim ke server. Tetap keluar? Data yang belum terkirim akan hilang dari perangkat ini.':'Keluar dari akun sekolah di perangkat ini? Data tetap aman di server dan muncul lagi saat masuk.',()=>{
+$('syncChip').onclick=()=>{if(!loggedIn())openAuth('in');else openAcct()};
+function acctState(){const p=Object.keys(dirty).length,el=$('acState');
+  if(!navigator.onLine||netDown){el.dataset.s='err';el.textContent='Offline. Perubahan disimpan di perangkat dan dikirim otomatis saat internet kembali.'}
+  else if(syncing||p){el.dataset.s='busy';el.textContent='Sedang menyimpan ke server…'}
+  else{el.dataset.s='ok';el.textContent='✓ Semua data sudah tersimpan online'+(lastSyncOk?' · terakhir '+new Date(lastSyncOk).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'')}}
+function openAcct(){if(!loggedIn())return;const nm=SCH?.name||'Sekolah';$('acSchool').textContent=nm;$('acMail').textContent=sess.user.email;$('acAva').textContent=nm.trim().charAt(0).toUpperCase()||'S';acctState();$('acct').hidden=false;$('acClose').focus()}
+$('acClose').onclick=()=>$('acct').hidden=true;
+$('btnAcct').onclick=openAcct;
+$('acSync').onclick=async()=>{markAll();acctState();await syncNow();acctState()};
+function doLogout(thenLogin){const pend=Object.keys(dirty).length;$('acct').hidden=true;$('setup').hidden=true;
+  ask((pend?'Masih ada data yang belum terkirim ke server dan akan hilang dari perangkat ini. ':'Data sekolah tetap aman di server dan muncul lagi saat masuk. ')+(thenLogin?'Keluar dan masuk dengan akun lain?':'Keluar dari akun sekolah di perangkat ini?'),()=>{
     authReq('logout',null,'POST',sess.access_token).catch(()=>{});
     for(const k of['gc.sess','gc.school','gc.roster','gc.moves','gc.hist','gc.dirty','gc.syncAt','gc.bkAt','gc.pendSchool','gc.trial'])localStorage.removeItem(k);
-    location.reload()},'Ya, keluar')});
+    try{sessionStorage.removeItem('gc.tab');sessionStorage.removeItem('gc.open');sessionStorage.setItem('gc.after',thenLogin?'in':'')}catch(e){}
+    location.reload()},thenLogin?'Ya, ganti akun':'Ya, keluar')}
+$('acOut').onclick=()=>needPin(()=>doLogout(false));
+$('acSwitch').onclick=()=>needPin(()=>doLogout(true));
+$('btnLocalUp').onclick=()=>openAuth('up');
+$('btnLogout').onclick=()=>needPin(()=>doLogout(false));
 
 /* link dari email (konfirmasi pendaftaran / reset kata sandi) membawa token di alamat */
 async function handleAuthLink(){
@@ -1824,7 +1870,7 @@ $('btnXlsx').onclick=()=>{
 function showHelp(){$('help').hidden=false;$('helpOk').focus()}
 $('btnHelp').onclick=showHelp;$('helpOk').onclick=()=>{$('help').hidden=true;store.set('gc.seen',1)};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk','auth'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
+  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||![...document.querySelectorAll('.modal')].every(m=>m.hidden))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(tab==='main'){if(e.code==='Space'){e.preventDefault();$('btnStart').click()}else if(e.key==='f'||e.key==='F')setFocus(!document.body.classList.contains('focus'))}
@@ -1840,7 +1886,8 @@ restoreTab();
 (async()=>{
   if(await handleAuthLink())return;
   if(loggedIn()){try{if(Object.keys(dirty).length)await syncNow();if(!Object.keys(dirty).length&&navigator.onLine)await pullAll()}catch(e){console.warn(e)}syncUI();restoreTab();if(!SCH)openSetup(true,store.get('gc.pendSchool',''));return}
-  if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth('up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
+  let after='';try{after=sessionStorage.getItem('gc.after')||'';sessionStorage.removeItem('gc.after')}catch(e){}
+  if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth(after==='in'?'in':'up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
