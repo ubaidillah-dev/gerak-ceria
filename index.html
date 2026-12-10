@@ -719,7 +719,11 @@ textarea{resize:vertical;line-height:1.5}
   <p class="note" style="margin-top:0">Geser gambar dengan mouse/jari dan atur perbesaran agar pas, otomatis tersimpan sebagai PNG.</p>
   <div class="cropbox"><canvas id="cropCv" width="280" height="280"></canvas></div>
   <label class="field"><span>Perbesar (<output id="cropZOut">1.0×</output>)</span><input type="range" id="cropZoom" min="0.5" max="3.5" step="0.05" value="1"></label>
-  <div class="field" id="cropShapeWrap"><span>Bentuk potongan</span><div class="seg" id="cropShape" data-v="circle"><button type="button" data-v="circle">Bulat (kepala)</button><button type="button" data-v="square">Kotak</button></div></div>
+  <div class="act" id="cropBgWrap" style="margin-top:8px;justify-content:center">
+    <button type="button" class="btn sm sky" id="cropRmBg">✨ Hapus background (PNG transparan)</button>
+    <button type="button" class="btn sm ghost" id="cropUndoBg" hidden>Kembalikan asli</button>
+  </div>
+  <div class="field" id="cropShapeWrap"><span>Bentuk potongan</span><div class="seg" id="cropShape" data-v="circle"><button type="button" data-v="circle">Bulat</button><button type="button" data-v="square">Bebas / PNG</button></div></div>
   <label class="field"><span>Nama</span><input id="cropName" maxlength="26" placeholder="Nama karakter / latar"></label>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="cropNo">Batal</button><button type="button" class="btn go" id="cropOk">Pakai gambar</button></div>
 </div></div>
@@ -2127,10 +2131,57 @@ function rebuildCustomUI(){
 rebuildCustomUI();
 $('kidChar').onchange=()=>{SET.char=$('kidChar').value;saveSet();$('delChar').hidden=!(SET.cChars||[]).some(c=>c.id===SET.char)};
 $('kidBg').onchange=()=>{SET.bg=$('kidBg').value;saveSet();$('delBg').hidden=!(SET.cBgs||[]).some(b=>b.id===SET.bg)};
-const cropSt={im:null,kind:'char',x:0,y:0,z:1,w:280,h:280,drag:false,px:0,py:0,shape:'circle'};
+let segMod=null;
+async function getSegmenter(){
+  if(segMod)return segMod;
+  const {ImageSegmenter,FilesetResolver}=await withTimeout(import(MP+'/vision_bundle.mjs'),30000);
+  const fs=await withTimeout(FilesetResolver.forVisionTasks(MP+'/wasm'),30000);
+  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',delegate:d},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true});
+  try{segMod=await ImageSegmenter.createFromOptions(fs,opts('GPU'))}catch(e){segMod=await ImageSegmenter.createFromOptions(fs,opts('CPU'))}
+  return segMod;
+}
+function floodRemoveBg(cv){
+  const w=cv.width,h=cv.height,c=cv.getContext('2d'),id=c.getImageData(0,0,w,h),d=id.data;
+  const seeds=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]],vis=new Uint8Array(w*h),q=[];
+  let br=0,bg=0,bb=0;for(const [sx,sy] of seeds){const k=(sy*w+sx)*4;br+=d[k];bg+=d[k+1];bb+=d[k+2];q.push(sy*w+sx);vis[sy*w+sx]=1}
+  br/=4;bg/=4;bb/=4;
+  while(q.length){const idx=q.pop(),k=idx*4,dr=d[k]-br,dg=d[k+1]-bg,db=d[k+2]-bb,dist=Math.hypot(dr,dg,db);
+    if(dist>52)continue;
+    d[k+3]=dist<34?0:Math.round(((dist-34)/18)*d[k+3]);
+    const x=idx%w,y=(idx-x)/w;
+    for(const [nx,ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]])if(nx>=0&&nx<w&&ny>=0&&ny<h){const ni=ny*w+nx;if(!vis[ni]){vis[ni]=1;q.push(ni)}}}
+  c.putImageData(id,0,0);return cv;
+}
+async function removeBgFromImage(im){
+  const s=Math.min(1,512/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.drawImage(im,0,0,w,h);
+  try{
+    const seg=await getSegmenter(),res=seg.segment(cv);
+    const masks=res.confidenceMasks||[];
+    if(masks.length){
+      const raw=masks.length>=2?masks[1].getAsFloat32Array():masks[0].getAsFloat32Array();
+      const mw=masks[0].width,mh=masks[0].height;
+      let cornerAvg=(raw[0]+raw[mw-1]+raw[(mh-1)*mw]+raw[mh*mw-1])/4,midVal=raw[Math.floor(mh/2)*mw+Math.floor(mw/2)];
+      const invert=masks.length===1&&cornerAvg>midVal;
+      let fg=0;for(let i=0;i<raw.length;i++)if((invert?1-raw[i]:raw[i])>.45)fg++;
+      const frac=fg/raw.length;
+      if(frac>.03&&frac<.96){
+        const mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const mctx=mc.getContext('2d'),mid=mctx.createImageData(mw,mh);
+        for(let i=0;i<raw.length;i++){const v=invert?1-raw[i]:raw[i];const a=Math.max(0,Math.min(1,(v-.32)/.36));mid.data[i*4+3]=Math.round(a*255)}
+        mctx.putImageData(mid,0,0);
+        const m2=document.createElement('canvas');m2.width=w;m2.height=h;const c2=m2.getContext('2d');c2.filter='blur(1px)';c2.drawImage(mc,0,0,w,h);
+        c.globalCompositeOperation='destination-in';c.drawImage(m2,0,0,w,h);c.globalCompositeOperation='source-over';
+        res.close&&res.close();return cv;
+      }
+      res.close&&res.close();
+    }
+  }catch(e){console.warn('bg-seg',e)}
+  return floodRemoveBg(cv);
+}
+const cropSt={im:null,origIm:null,bgDone:false,kind:'char',x:0,y:0,z:1,w:280,h:280,drag:false,px:0,py:0,shape:'circle'};
 segInit('cropShape',v=>{cropSt.shape=v;drawCrop()});
 function drawCrop(){
-  const cv=$('cropCv'),c=cv.getContext('2d'),{im,w,h,x,y,z,kind,shape}=cropSt;
+  const cv=$('cropCv'),c=cv.getContext('2d'),{im,w,h,x,y,z,kind,shape,bgDone}=cropSt;
   if(!im)return;
   c.clearRect(0,0,w,h);
   const base=Math.max(w/im.width,h/im.height)*z,dw=im.width*base,dh=im.height*base;
@@ -2138,20 +2189,35 @@ function drawCrop(){
   if(kind==='char'&&shape==='circle'){c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.clip()}
   c.drawImage(im,w/2-dw/2+x,h/2-dh/2+y,dw,dh);
   c.restore();
-  if(kind==='char'&&shape==='circle'){c.strokeStyle='#3b2a22';c.lineWidth=4;c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.stroke()}
+  if(kind==='char'&&shape==='circle'&&!bgDone){c.strokeStyle='#3b2a22';c.lineWidth=4;c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.stroke()}
 }
+async function runCropRmBg(){
+  if(!cropSt.origIm||cropSt.kind!=='char')return;
+  const b=$('cropRmBg');b.disabled=true;b.textContent='Menghapus background…';
+  try{
+    const cut=await removeBgFromImage(cropSt.origIm);
+    cropSt.im=cut;cropSt.bgDone=true;cropSt.shape='square';
+    segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})('square');
+    $('cropUndoBg').hidden=false;drawCrop();
+    setStatus('Background berhasil dibuat transparan (PNG)','ok');
+  }catch(e){setStatus('Gagal menghapus background otomatis','err')}
+  finally{b.disabled=false;b.textContent='✨ Hapus background (PNG transparan)'}
+}
+$('cropRmBg').onclick=runCropRmBg;
+$('cropUndoBg').onclick=()=>{if(!cropSt.origIm)return;cropSt.im=cropSt.origIm;cropSt.bgDone=false;cropSt.shape='circle';segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})('circle');$('cropUndoBg').hidden=true;drawCrop()};
 function openCrop(file,kind){
   const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{URL.revokeObjectURL(u);
     const isChar=kind==='char',w=isChar?280:320,h=isChar?280:240;
     const cv=$('cropCv');cv.width=w;cv.height=h;
-    Object.assign(cropSt,{im,kind,x:0,y:0,z:1,w,h,drag:false,shape:isChar&&$('upCharMode').value==='head'?'circle':'square'});
-    $('cropShapeWrap').hidden=!isChar;
+    Object.assign(cropSt,{im,origIm:im,bgDone:false,kind,x:0,y:0,z:1,w,h,drag:false,shape:isChar&&$('upCharMode').value==='head'?'circle':'square'});
+    $('cropShapeWrap').hidden=!isChar;$('cropBgWrap').hidden=!isChar;$('cropUndoBg').hidden=true;
     segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(cropSt.shape);
     $('cropZoom').value=1;$('cropZOut').textContent='1.0×';
     $('cropT').textContent=isChar?'Potong gambar karakter':'Potong gambar latar';
     $('cropName').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,26)||(isChar?'Karakterku':'Latarku');
-    drawCrop();$('imgCrop').hidden=false;$('cropOk').focus()};
+    drawCrop();$('imgCrop').hidden=false;$('cropOk').focus();
+    if(isChar)runCropRmBg()};
   im.onerror=()=>{URL.revokeObjectURL(u);setStatus('Gambar tidak bisa dibaca','err')};
   im.src=u;
 }
@@ -2159,9 +2225,9 @@ $('cropCv').onpointerdown=e=>{cropSt.drag=true;cropSt.px=e.clientX;cropSt.py=e.c
 $('cropCv').onpointermove=e=>{if(!cropSt.drag)return;cropSt.x+=e.clientX-cropSt.px;cropSt.y+=e.clientY-cropSt.py;cropSt.px=e.clientX;cropSt.py=e.clientY;drawCrop()};
 $('cropCv').onpointerup=$('cropCv').onpointercancel=()=>{cropSt.drag=false};
 $('cropZoom').oninput=()=>{cropSt.z=+$('cropZoom').value;$('cropZOut').textContent=cropSt.z.toFixed(1)+'×';drawCrop()};
-$('cropNo').onclick=()=>{$('imgCrop').hidden=true;cropSt.im=null};
+$('cropNo').onclick=()=>{$('imgCrop').hidden=true;cropSt.im=null;cropSt.origIm=null};
 $('cropOk').onclick=()=>{
-  const {im,kind,w,h,x,y,z,shape}=cropSt;if(!im)return;
+  const {im,kind,w,h,x,y,z,shape,bgDone}=cropSt;if(!im)return;
   const outW=kind==='char'?280:800,outH=kind==='char'?280:600,sc=outW/w;
   const cv=document.createElement('canvas');cv.width=outW;cv.height=outH;const c=cv.getContext('2d');
   const base=Math.max(w/im.width,h/im.height)*z*sc,dw=im.width*base,dh=im.height*base;
@@ -2169,7 +2235,7 @@ $('cropOk').onclick=()=>{
   if(kind==='char'&&shape==='circle'){c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.clip()}
   c.drawImage(im,outW/2-dw/2+x*sc,outH/2-dh/2+y*sc,dw,dh);
   c.restore();
-  if(kind==='char'&&shape==='circle'){c.strokeStyle='#3b2a22';c.lineWidth=4*sc;c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.stroke()}
+  if(kind==='char'&&shape==='circle'&&!bgDone){c.strokeStyle='#3b2a22';c.lineWidth=4*sc;c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.stroke()}
   const img=kind==='char'?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.82);
   const name=$('cropName').value.trim().slice(0,26)||(kind==='char'?'Karakterku':'Latarku');
   if(kind==='char'){
