@@ -2581,7 +2581,7 @@ function migrateLocalTkToPaud(){
   let after='';try{after=sessionStorage.getItem('gc.after')||'';sessionStorage.removeItem('gc.after')}catch(e){}
   if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth(after==='in'?'in':'up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
 })();
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(()=>{});let rel=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rel){rel=true;location.reload()}})});
 }
 </script>
 </body>
