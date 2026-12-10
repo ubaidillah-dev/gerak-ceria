@@ -700,6 +700,7 @@ textarea{resize:vertical;line-height:1.5}
     <select id="upCharMode" aria-label="Mode karakter gambar" style="width:auto;min-height:38px;padding:4px 8px;font-size:13px"><option value="head">Sebagai kepala</option><option value="full">Gambar penuh</option></select>
     <button type="button" class="btn sm ghost" id="delChar" hidden aria-label="Hapus karakter ini"><svg class="ic"><use href="#i-trash"/></svg></button>
   </div>
+  <label class="field" id="charScaleWrap" hidden><span>Ukuran kepala (<output id="charScaleOut">100%</output>)</span><input type="range" id="charScale" min="0.65" max="1.35" step="0.05" value="1"></label>
   <label class="field"><span>Kostum / badan karakter</span><select id="kidBody"><option value="">Bawaan karakter</option></select></label>
   <label class="field"><span>Latar belakang</span><select id="kidBg"><option value="">Taman ceria (bawaan)</option></select></label>
   <div class="act" style="margin-top:8px">
@@ -722,7 +723,7 @@ textarea{resize:vertical;line-height:1.5}
 </div></div>
 <div class="modal" id="imgCrop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT"><div class="card help">
   <h2 id="cropT">Potong &amp; pratinjau gambar</h2>
-  <p class="note" style="margin-top:0">Geser gambar dengan mouse/jari dan atur perbesaran agar pas, otomatis tersimpan sebagai PNG.</p>
+  <p class="note" id="cropNote" style="margin-top:0">Geser dan perbesar foto agar kepala pas di dalam garis titik-titik panduan, lalu otomatis tersimpan sebagai PNG.</p>
   <div class="cropbox"><canvas id="cropCv" width="280" height="280"></canvas></div>
   <label class="field"><span>Perbesar (<output id="cropZOut">1.0×</output>)</span><input type="range" id="cropZoom" min="0.5" max="3.5" step="0.05" value="1"></label>
   <div class="act" id="cropBgWrap" style="margin-top:8px;justify-content:center">
@@ -1064,7 +1065,7 @@ const AST=new WeakMap();
 function drawAvatar(cv,p,scarf,opt={}){
   const cust=(SET.cChars||[]).find(x=>x.id===opt.char);
   const [W,H]=fit(cv),c=cv.getContext('2d'),time=opt.time??performance.now();
-  const ch=cust?{hero:1,fur:cust.color||'#3a9be8',suit:cust.color||'#3a9be8',belly:cust.color||'#3a9be8',bodyC:cust.color||'#3a9be8',limb:cust.color||'#3a9be8',hand:'#ffd2a6',foot:'#ffd2a6',customImg:cust.img,customMode:cust.mode||'head',customShape:cust.shape||'collar'}:(CHARS[opt.char]||CHARS.beruang);
+  const ch=cust?{hero:1,fur:cust.color||'#3a9be8',suit:cust.color||'#3a9be8',belly:cust.color||'#3a9be8',bodyC:cust.color||'#3a9be8',limb:cust.color||'#3a9be8',hand:'#ffd2a6',foot:'#ffd2a6',customImg:cust.img,customMode:cust.mode||'head',customShape:cust.shape||'collar',customScale:cust.scale||1}:(CHARS[opt.char]||CHARS.beruang);
   const outf=!(ch.customImg&&ch.customMode==='full')?OUTFITS[opt.body!==undefined?opt.body:(SET.body||'')]:null;
   const gy=H*.84;c.clearRect(0,0,W,H);drawScene(c,W,H,gy,time);if(!p)return;
   const raw=p;p=fill(p);
@@ -1176,8 +1177,9 @@ function drawAvatar(cv,p,scarf,opt={}){
   if(ch.customImg){
     const im=imgOf(ch.customImg);
     if(im){
-      const r=.92*S,asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
-      const x0=-dw/2,y0=-dh/2+(ch.customShape==='circle'?0:.14*S);
+      const r=.8*S*(ch.customScale||1),asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
+      const yBottom=(ch.customShape==='circle'?.94:1.05)*S;
+      const x0=-dw/2,y0=yBottom-dh;
       c.save();
       if(ch.customShape!=='circle'){
         c.beginPath();
@@ -2319,6 +2321,12 @@ function rebuildCustomUI(){
     const curC=cList.find(c=>c.id===$('kidChar').value);
     if(curC)$('upCharMode').value=curC.mode||'head';
     bdSel.disabled=!!(curC&&curC.mode==='full');
+    const sw=$('charScaleWrap');
+    if(sw){
+      const showScale=!!(curC&&(curC.mode||'head')==='head');
+      sw.hidden=!showScale;
+      if(showScale){const sc=curC.scale||1;$('charScale').value=sc;$('charScaleOut').textContent=Math.round(sc*100)+'%'}
+    }
   }
   const bgSel=$('kidBg');bgSel.innerHTML='<option value="">Taman ceria (bawaan)</option>';
   for(const b of bList){const op=document.createElement('option');op.value=b.id;op.textContent=b.name;bgSel.append(op)}
@@ -2397,9 +2405,25 @@ function drawCrop(){
   c.drawImage(im,w/2-dw/2+x,h/2-dh/2+y,dw,dh);
   c.restore();
   if(kind==='char'&&shape==='circle'&&!bgDone){c.strokeStyle='#3b2a22';c.lineWidth=4;c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.stroke()}
-  if(kind==='char'&&shape==='collar'){
-    c.save();c.strokeStyle='rgba(58,155,232,.8)';c.lineWidth=2.5;c.setLineDash([6,4]);
-    c.beginPath();c.moveTo(0,h*.62);c.quadraticCurveTo(w*.16,h*.87,w/2,h*.98);c.quadraticCurveTo(w*.84,h*.87,w,h*.62);c.stroke();c.restore();
+  if(kind==='char'&&$('upCharMode').value==='head'){
+    const strokeGuide=(drawFn,dash,lw)=>{
+      c.save();c.setLineDash(dash);c.lineCap='round';
+      c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=lw+2;drawFn();c.stroke();
+      c.strokeStyle='#1d6fa5';c.lineWidth=lw;drawFn();c.stroke();
+      c.restore();
+    };
+    // Oval titik-titik panduan ukuran ideal kepala (rambut sampai dagu)
+    strokeGuide(()=>{c.beginPath();c.ellipse(w/2,h*.48,w*.34,h*.41,0,0,TAU)},[5,5],2.5);
+    // Garis bantu mata & sumbu tengah tipis
+    strokeGuide(()=>{c.beginPath();c.moveTo(w*.22,h*.44);c.lineTo(w*.78,h*.44);c.moveTo(w/2,h*.12);c.lineTo(w/2,h*.84)},[3,6],1.4);
+    // Garis titik-titik batas kerah bawah (tempat leher masuk ke baju)
+    if(shape==='collar'){
+      strokeGuide(()=>{c.beginPath();c.moveTo(w*.08,h*.72);c.quadraticCurveTo(w*.24,h*.89,w/2,h*.97);c.quadraticCurveTo(w*.76,h*.89,w*.92,h*.72)},[6,4],2.4);
+    }
+    // Label kecil panduan
+    c.save();c.font='800 11px Nunito,sans-serif';c.textAlign='center';
+    c.fillStyle='rgba(29,111,165,.9)';c.beginPath();c.roundRect(w/2-92,6,184,20,10);c.fill();
+    c.fillStyle='#fff';c.fillText('Paskan kepala di garis titik-titik',w/2,20);c.restore();
   }
 }
 async function runCropRmBg(){
@@ -2427,7 +2451,7 @@ function openCrop(file,kind){
     $('cropShapeWrap').hidden=!isChar;$('cropBgWrap').hidden=!isChar;$('cropUndoBg').hidden=true;
     segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(cropSt.shape);
     $('cropZoom').value=1;$('cropZOut').textContent='1.0×';
-    $('cropT').textContent=isChar?'Potong gambar karakter':'Potong gambar latar';
+    $('cropT').textContent=isChar?'Potong gambar karakter':'Potong gambar latar';$('cropNote').textContent=isChar&&$('upCharMode').value==='head'?'Geser dan perbesar foto agar kepala pas di dalam garis titik-titik panduan, lalu otomatis tersimpan sebagai PNG.':'Geser gambar dengan mouse/jari dan atur perbesaran agar pas, otomatis tersimpan sebagai PNG.';
     $('cropName').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,26)||(isChar?'Karakterku':'Latarku');
     drawCrop();$('imgCrop').hidden=false;$('cropOk').focus();
     if(isChar)runCropRmBg()};
@@ -2464,6 +2488,7 @@ $('cropOk').onclick=()=>{
 };
 $('upChar').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f,'char')};
 $('upCharMode').onchange=()=>{const c=(SET.cChars||[]).find(x=>x.id===$('kidChar').value);if(c){c.mode=$('upCharMode').value;saveSet();rebuildCustomUI();renderGal();startPlaySetPrev(false);setStatus('Mode tampilan karakter diperbarui','ok')}};
+$('charScale').oninput=()=>{const c=(SET.cChars||[]).find(x=>x.id===$('kidChar').value);if(!c)return;c.scale=+$('charScale').value;$('charScaleOut').textContent=Math.round(c.scale*100)+'%';saveSet();startPlaySetPrev(false)};
 $('delChar').onclick=()=>{const id=$('kidChar').value;SET.cChars=(SET.cChars||[]).filter(c=>c.id!==id);SET.char='';saveSet();rebuildCustomUI();renderGal();startPlaySetPrev(false);setStatus('Karakter sendiri dihapus')};
 $('upBg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f,'bg')};
 $('delBg').onclick=()=>{const id=$('kidBg').value;SET.cBgs=(SET.cBgs||[]).filter(b=>b.id!==id);SET.bg='';saveSet();rebuildCustomUI();renderGal();startPlaySetPrev(false);setStatus('Latar kembali ke Taman ceria')};
