@@ -697,7 +697,8 @@ textarea{resize:vertical;line-height:1.5}
   <label class="field"><span>Karakter</span><select id="kidChar"><option value="">Sesuai nama gerakan</option></select></label>
   <div class="act" style="margin-top:8px">
     <label class="btn sm ghost"><svg class="ic"><use href="#i-up"/></svg>Unggah karakter<input type="file" id="upChar" accept="image/*" hidden></label>
-    <select id="upCharMode" aria-label="Mode karakter gambar" style="width:auto;min-height:38px;padding:4px 8px;font-size:13px"><option value="head">Sebagai kepala</option><option value="full">Gambar penuh</option></select>
+    <select id="upCharMode" aria-label="Mode karakter gambar" style="width:auto;min-height:38px;padding:4px 8px;font-size:13px"><option value="head">Sebagai kepala</option><option value="full">Seluruh badan (bisa gerak)</option></select>
+    <button type="button" class="btn sm sky" id="btnTpl" hidden>Template badan</button>
     <button type="button" class="btn sm ghost" id="delChar" hidden aria-label="Hapus karakter ini"><svg class="ic"><use href="#i-trash"/></svg></button>
   </div>
   <label class="field" id="charScaleWrap" hidden><span>Ukuran kepala (<output id="charScaleOut">100%</output>)</span><input type="range" id="charScale" min="0.65" max="1.35" step="0.05" value="1"></label>
@@ -733,6 +734,19 @@ textarea{resize:vertical;line-height:1.5}
   <div class="field" id="cropShapeWrap"><span>Bentuk potongan</span><div class="seg" id="cropShape" data-v="collar"><button type="button" data-v="collar">Kerah lancip</button><button type="button" data-v="circle">Bulat</button><button type="button" data-v="square">Bebas / PNG</button></div></div>
   <label class="field"><span>Nama</span><input id="cropName" maxlength="26" placeholder="Nama karakter / latar"></label>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="cropNo">Batal</button><button type="button" class="btn go" id="cropOk">Pakai gambar</button></div>
+</div></div>
+<div class="modal" id="tplModal" hidden role="dialog" aria-modal="true" aria-labelledby="tplT"><div class="card help">
+  <h2 id="tplT">Template karakter seluruh badan</h2>
+  <p class="note" style="margin-top:0">Agar tangan, kaki, dan kepala bisa bergerak normal mengikuti gerakan, buat gambar atau foto dengan posisi <b>berdiri tegak, tangan rentang lurus ke samping (pose T), dan kaki lurus</b> sesuai kotak panduan berikut:</p>
+  <div class="cropbox"><canvas id="tplCv" width="320" height="320"></canvas></div>
+  <ul style="margin-top:8px">
+    <li><b>Foto langsung:</b> Berdiri tegak menghadap kamera dengan kedua tangan direntangkan lurus ke samping, lalu unggah — background otomatis dihapus jadi PNG transparan.</li>
+    <li><b>Gambar sendiri (Canva/Paint):</b> Unduh file template PNG di bawah, letakkan kepala, badan, lengan, dan kaki sesuai kotak warna, lalu hapus lapisan panduannya sebelum disimpan sebagai PNG.</li>
+  </ul>
+  <div class="row2" style="grid-template-columns:1fr 1fr;margin-top:14px">
+    <button type="button" class="btn sky" id="dlTpl"><svg class="ic"><use href="#i-dl"/></svg>Unduh Template PNG</button>
+    <button type="button" class="btn go" id="tplOk">Mengerti</button>
+  </div>
 </div></div>
 <div id="print" aria-hidden="true"></div>
 <div class="modal" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="card help">
@@ -1095,8 +1109,47 @@ function drawAvatar(cv,p,scarf,opt={}){
   c.fillStyle='rgba(40,80,20,.22)';c.beginPath();c.ellipse(X([(p[11][0]+p[12][0])/2,0]),gy+.05*S,1.1*S,.17*S,0,0,TAU);c.fill();
   if(ch.customImg&&ch.customMode==='full'){
     const im=imgOf(ch.customImg);
-    if(im){const bh=(feet+1.8)*S,bw=bh*(im.width/im.height),cx=X(mid),cy=Y(mid)-.25*S;
-      c.save();c.translate(cx,cy);c.rotate(bang);c.drawImage(im,-bw/2,-bh/2,bw,bh);c.restore()}
+    if(im){
+      const iw=im.width,ih=im.height;
+      const limbH=(a,b,sx,sy,sw,sh,th,leftDir)=>{
+        const ax=X(a),ay=Y(a),bx=X(b),by=Y(b),ang=Math.atan2(by-ay,bx-ax),d=Math.hypot(bx-ax,by-ay);
+        if(d<1)return;const pad=d*.16;
+        c.save();c.translate(ax,ay);c.rotate(leftDir?ang-Math.PI:ang);
+        c.drawImage(im,sx*iw,sy*ih,sw*iw,sh*ih,leftDir?-(d+pad):-pad,-th/2,d+pad*2,th);
+        c.restore();
+      };
+      const limbV=(a,b,sx,sy,sw,sh,th)=>{
+        const ax=X(a),ay=Y(a),bx=X(b),by=Y(b),ang=Math.atan2(by-ay,bx-ax),d=Math.hypot(bx-ax,by-ay);
+        if(d<1)return;const pad=d*.14;
+        c.save();c.translate(ax,ay);c.rotate(ang-Math.PI/2);
+        c.drawImage(im,sx*iw,sy*ih,sw*iw,sh*ih,-th/2,-pad,th,d+pad*2);
+        c.restore();
+      };
+      // Kaki (paha + betis/kaki ikut menekuk)
+      const legTh=.62*S;
+      limbV(p[7],p[9],.31,.58,.19,.20,legTh);limbV(p[9],p[11],.31,.77,.19,.22,legTh);
+      limbV(p[8],p[10],.50,.58,.19,.20,legTh);limbV(p[10],p[12],.50,.77,.19,.22,legTh);
+      // Badan (mengikuti kemiringan tubuh)
+      inBody(()=>{c.drawImage(im,.33*iw,.26*ih,.34*iw,.35*ih,-.86*S,-(hl+.08)*S,1.72*S,(hl*2+.16)*S)});
+      // Lengan (lengan atas + lengan bawah ikut menekuk di siku)
+      const armTh=.54*S;
+      const paF=p.map((q,i)=>{if(i<3||i>6||q[1]>=0)return q;const w=i>4,f=1+Math.min(w?.4:.32,-q[1]*.3);return[ms[0]+(q[0]-ms[0])*f,q[1]*(w?1.5:1.3),q[2]]});
+      const drawArmRig=(s,el,w,isLeft)=>{
+        const sp=[p[s][0]+(s===1?.06:-.06),p[s][1]+.14,p[s][2]];
+        if(isLeft){limbH(sp,paF[el],.19,.26,.16,.18,armTh,true);limbH(paF[el],paF[w],.01,.26,.19,.18,armTh,true)}
+        else{limbH(sp,paF[el],.65,.26,.16,.18,armTh,false);limbH(paF[el],paF[w],.80,.26,.19,.18,armTh,false)}
+      };
+      // Arah kepala
+      const bodyA=Math.atan2(p[1][1]-p[2][1],p[1][0]-p[2][0]);
+      let tgt=Math.max(-.6,Math.min(.6,bodyA));
+      if(st.ha==null||!isFinite(st.ha)){st.ha=tgt;st.hv=0}else{const acc=(tgt-st.ha)*140-st.hv*15;st.hv+=acc*dt;st.ha+=st.hv*dt}
+      const ha=Math.max(-.7,Math.min(.7,st.ha)),hd=[ms[0]+Math.sin(ha)*1.18,ms[1]-Math.cos(ha)*1.18];
+      drawArmRig(1,3,5,true);drawArmRig(2,4,6,false);
+      // Kepala (ikut miring alami di atas badan)
+      c.save();c.translate(X(hd),Y(hd));c.rotate(-ha);
+      c.drawImage(im,.31*iw,.01*ih,.38*iw,.28*ih,-.92*S,-.72*S,1.84*S,1.42*S);
+      c.restore();
+    }
     return;
   }
   // sayap & tempurung (di belakang badan)
@@ -2332,7 +2385,7 @@ function rebuildCustomUI(){
   const bgSel=$('kidBg');bgSel.innerHTML='<option value="">Taman ceria (bawaan)</option>';
   for(const b of bList){const op=document.createElement('option');op.value=b.id;op.textContent=b.name;bgSel.append(op)}
   bgSel.value=bList.some(b=>b.id===SET.bg)?SET.bg:'';
-  $('delChar').hidden=!cList.some(c=>c.id===$('kidChar').value);
+  $('delChar').hidden=!cList.some(c=>c.id===$('kidChar').value);if($('btnTpl'))$('btnTpl').hidden=$('upCharMode').value!=='full';
   $('delBg').hidden=!bList.some(b=>b.id===$('kidBg').value);
 }
 rebuildCustomUI();
@@ -2425,7 +2478,52 @@ function drawCrop(){
     c.save();c.font='800 11px Nunito,sans-serif';c.textAlign='center';
     c.fillStyle='rgba(29,111,165,.9)';c.beginPath();c.roundRect(w/2-92,6,184,20,10);c.fill();
     c.fillStyle='#fff';c.fillText('Paskan kepala di garis titik-titik',w/2,20);c.restore();
+  }else if(kind==='char'&&$('upCharMode').value==='full'){
+    drawFullGuide(c,w,h,false);
   }
+}
+function drawFullGuide(c,w,h,forExport){
+  const z=[
+    {x:.33,y:.02,w:.34,h:.26,col:'#3a9be8',lbl:'KEPALA'},
+    {x:.33,y:.27,w:.34,h:.33,col:'#22a565',lbl:'BADAN'},
+    {x:.02,y:.27,w:.32,h:.16,col:'#f59e0b',lbl:'TANGAN KIRI',splitX:.19},
+    {x:.66,y:.27,w:.32,h:.16,col:'#f59e0b',lbl:'TANGAN KANAN',splitX:.81},
+    {x:.32,y:.59,w:.18,h:.39,col:'#8b5cf6',lbl:'KAKI',splitY:.78},
+    {x:.50,y:.59,w:.18,h:.39,col:'#8b5cf6',lbl:'KAKI',splitY:.78}
+  ];
+  c.save();
+  if(forExport){
+    c.fillStyle='rgba(255,255,255,.15)';c.fillRect(0,0,w,h);
+    // Siluet contoh pose T tipis
+    c.fillStyle='rgba(58,155,232,.14)';
+    c.beginPath();c.ellipse(w*.5,h*.15,w*.12,h*.11,0,0,TAU);c.fill();
+    c.beginPath();c.roundRect(w*.36,h*.28,w*.28,h*.31,w*.06);c.fill();
+    c.beginPath();c.roundRect(w*.04,h*.30,w*.31,h*.10,w*.04);c.fill();
+    c.beginPath();c.roundRect(w*.65,h*.30,w*.31,h*.10,w*.04);c.fill();
+    c.beginPath();c.roundRect(w*.35,h*.59,w*.12,h*.37,w*.04);c.fill();
+    c.beginPath();c.roundRect(w*.53,h*.59,w*.12,h*.37,w*.04);c.fill();
+  }
+  for(const b of z){
+    const rx=b.x*w,ry=b.y*h,rw=b.w*w,rh=b.h*h;
+    if(forExport){c.fillStyle=b.col+'22';c.fillRect(rx,ry,rw,rh)}
+    c.setLineDash([5,4]);c.lineWidth=forExport?3:2.2;
+    c.strokeStyle='rgba(255,255,255,.9)';c.strokeRect(rx,ry,rw,rh);
+    c.strokeStyle=b.col;c.lineWidth=forExport?2.4:1.8;c.strokeRect(rx,ry,rw,rh);
+    if(b.splitX){c.beginPath();c.moveTo(b.splitX*w,ry);c.lineTo(b.splitX*w,ry+rh);c.stroke()}
+    if(b.splitY){c.beginPath();c.moveTo(rx,b.splitY*h);c.lineTo(rx+rw,b.splitY*h);c.stroke()}
+    c.setLineDash([]);
+    c.font=`800 ${Math.max(9,Math.round(w*(forExport?.028:.034)))}px Nunito,sans-serif`;
+    c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle='rgba(255,255,255,.88)';const tw=c.measureText(b.lbl).width+8,th=Math.max(13,Math.round(w*.045));
+    c.beginPath();c.roundRect(rx+rw/2-tw/2,ry+rh/2-th/2,tw,th,6);c.fill();
+    c.fillStyle=b.col;c.fillText(b.lbl,rx+rw/2,ry+rh/2+1);
+  }
+  if(!forExport){
+    c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
+    c.fillStyle='rgba(29,111,165,.92)';c.beginPath();c.roundRect(w/2-104,4,208,19,9);c.fill();
+    c.fillStyle='#fff';c.fillText('Paskan badan pose T sesuai kotak',w/2,17);
+  }
+  c.restore();
 }
 async function runCropRmBg(){
   if(!cropSt.origIm||cropSt.kind!=='char')return;
@@ -2449,10 +2547,10 @@ function openCrop(file,kind){
     const isChar=kind==='char',w=isChar?280:320,h=isChar?280:240;
     const cv=$('cropCv');cv.width=w;cv.height=h;
     Object.assign(cropSt,{im,origIm:im,bgDone:false,kind,x:0,y:0,z:1,w,h,drag:false,shape:isChar&&$('upCharMode').value==='head'?'collar':'square'});
-    $('cropShapeWrap').hidden=!isChar;$('cropBgWrap').hidden=!isChar;$('cropUndoBg').hidden=true;
+    $('cropShapeWrap').hidden=!isChar||$('upCharMode').value==='full';$('cropBgWrap').hidden=!isChar;$('cropUndoBg').hidden=true;
     segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(cropSt.shape);
     $('cropZoom').value=1;$('cropZOut').textContent='1.0×';
-    $('cropT').textContent=isChar?'Potong gambar karakter':'Potong gambar latar';$('cropNote').textContent=isChar&&$('upCharMode').value==='head'?'Geser dan perbesar foto agar kepala pas di dalam garis titik-titik panduan, lalu otomatis tersimpan sebagai PNG.':'Geser gambar dengan mouse/jari dan atur perbesaran agar pas, otomatis tersimpan sebagai PNG.';
+    $('cropT').textContent=isChar?'Potong gambar karakter':'Potong gambar latar';$('cropNote').textContent=isChar&&$('upCharMode').value==='head'?'Geser dan perbesar foto agar kepala pas di dalam garis titik-titik panduan, lalu otomatis tersimpan sebagai PNG.':(isChar?'Paskan foto/gambar seluruh badan (pose T: tangan rentang lurus ke samping) sesuai kotak panduan agar tangan dan kaki bisa bergerak normal.':'Geser gambar dengan mouse/jari dan atur perbesaran agar pas, otomatis tersimpan sebagai PNG.');
     $('cropName').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,26)||(isChar?'Karakterku':'Latarku');
     drawCrop();$('imgCrop').hidden=false;$('cropOk').focus();
     if(isChar)runCropRmBg()};
@@ -2466,7 +2564,7 @@ $('cropZoom').oninput=()=>{cropSt.z=+$('cropZoom').value;$('cropZOut').textConte
 $('cropNo').onclick=()=>{$('imgCrop').hidden=true;cropSt.im=null;cropSt.origIm=null};
 $('cropOk').onclick=()=>{
   const {im,kind,w,h,x,y,z,shape,bgDone}=cropSt;if(!im)return;
-  const outW=kind==='char'?280:800,outH=kind==='char'?280:600,sc=outW/w;
+  const outW=kind==='char'?($('upCharMode').value==='full'?400:280):800,outH=kind==='char'?($('upCharMode').value==='full'?400:280):600,sc=outW/w;
   const cv=document.createElement('canvas');cv.width=outW;cv.height=outH;const c=cv.getContext('2d');
   const base=Math.max(w/im.width,h/im.height)*z*sc,dw=im.width*base,dh=im.height*base;
   c.save();
@@ -2488,7 +2586,10 @@ $('cropOk').onclick=()=>{
   saveSet();rebuildCustomUI();renderGal();$('imgCrop').hidden=true;cropSt.im=null;cropSt.origIm=null;startPlaySetPrev(true);
 };
 $('upChar').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f,'char')};
-$('upCharMode').onchange=()=>{const c=(SET.cChars||[]).find(x=>x.id===$('kidChar').value);if(c){c.mode=$('upCharMode').value;saveSet();rebuildCustomUI();renderGal();startPlaySetPrev(false);setStatus('Mode tampilan karakter diperbarui','ok')}};
+$('upCharMode').onchange=()=>{if($('btnTpl'))$('btnTpl').hidden=$('upCharMode').value!=='full';const c=(SET.cChars||[]).find(x=>x.id===$('kidChar').value);if(c){c.mode=$('upCharMode').value;saveSet();rebuildCustomUI();renderGal();startPlaySetPrev(false);setStatus('Mode tampilan karakter diperbarui','ok')}};
+if($('btnTpl'))$('btnTpl').onclick=()=>{const cv=$('tplCv');cv.width=320;cv.height=320;const c=cv.getContext('2d');c.clearRect(0,0,320,320);drawFullGuide(c,320,320,true);$('tplModal').hidden=false;$('tplOk').focus()};
+if($('tplOk'))$('tplOk').onclick=()=>$('tplModal').hidden=true;
+if($('dlTpl'))$('dlTpl').onclick=()=>{const cv=document.createElement('canvas');cv.width=800;cv.height=800;drawFullGuide(cv.getContext('2d'),800,800,true);const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='template-karakter-gerak-ceria.png';a.click();setStatus('Template PNG 800×800 diunduh','ok')};
 $('charScale').oninput=()=>{const c=(SET.cChars||[]).find(x=>x.id===$('kidChar').value);if(!c)return;c.scale=+$('charScale').value;$('charScaleOut').textContent=Math.round(c.scale*100)+'%';saveSet();startPlaySetPrev(false)};
 $('delChar').onclick=()=>{const id=$('kidChar').value;SET.cChars=(SET.cChars||[]).filter(c=>c.id!==id);SET.char='';saveSet();rebuildCustomUI();renderGal();startPlaySetPrev(false);setStatus('Karakter sendiri dihapus')};
 $('upBg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f,'bg')};
