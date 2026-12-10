@@ -1157,8 +1157,9 @@ function drawAvatar(cv,p,scarf,opt={}){
   // kepala kartun lebih besar dari kepala manusia: tangan yang terangkat ikut dinaikkan agar tidak tenggelam di balik kepala
   const pa=p.map((q,i)=>{if(i<3||i>6||q[1]>=0)return q;const w=i>4,f=1+Math.min(w?.5:.4,-q[1]*.35);return[ms[0]+(q[0]-ms[0])*f,q[1]*(w?1.8:1.5),q[2]]});
   const arm=([s,el,w])=>{const r=Math.atan2(Y(pa[w])-Y(pa[el]),X(pa[w])-X(pa[el]));
-    if(!outf&&ch.arm==='wing'){bend(p[s],pa[el],pa[w],.46,ch.limb);blob(X(pa[w]),Y(pa[w]),.36*S,.18*S,r,ch.limb)}
-    else{bend(p[s],pa[el],pa[w],.4,outf?outf.sleeve:ch.limb);blob(X(pa[w]),Y(pa[w]),.27*S,.22*S,r,outf?outf.hand:ch.hand)}};
+    const sp=(ch.customImg||outf)?[p[s][0]+(s===1?.08:-.08),p[s][1]+.18,p[s][2]]:p[s];
+    if(!outf&&ch.arm==='wing'){bend(sp,pa[el],pa[w],.46,ch.limb);blob(X(pa[w]),Y(pa[w]),.36*S,.18*S,r,ch.limb)}
+    else{bend(sp,pa[el],pa[w],.4,outf?outf.sleeve:ch.limb);blob(X(pa[w]),Y(pa[w]),.27*S,.22*S,r,outf?outf.hand:ch.hand)}};
   // arah kepala: mengikuti garis bahu; hidung hanya dipakai bila terbaca jelas dan tidak tertutup tangan
   const bodyA=Math.atan2(p[1][1]-p[2][1],p[1][0]-p[2][0]);
   const nose=raw[0],nd=Math.hypot(nose[0]-ms[0],nose[1]-ms[1]);
@@ -1178,7 +1179,7 @@ function drawAvatar(cv,p,scarf,opt={}){
     const im=imgOf(ch.customImg);
     if(im){
       const r=.8*S*(ch.customScale||1),asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
-      const yBottom=(ch.customShape==='circle'?.94:1.05)*S;
+      const yBottom=(ch.customShape==='circle'?.8:.86)*S;
       const x0=-dw/2,y0=yBottom-dh;
       c.save();
       if(ch.customShape!=='circle'){
