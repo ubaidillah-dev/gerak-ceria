@@ -1305,50 +1305,12 @@ function say(t,done){
 /* ---------- AI & kamera ---------- */
 let lm=null,vid=$('vid'),camOn=false,lastT=-1,lastLms=null,lastDet=0;
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
-const POSE_FULL="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
-const POSE_LITE="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-const OEF={st:null,t:0,lostAt:0};
-const oefAlpha=(fc,dt)=>{const tau=1/(TAU*fc);return 1/(1+tau/dt)};
-function smoothLms(raw,now){
-  if(!raw){
-    if(OEF.st&&now-OEF.lostAt<220)return OEF.st.map(p=>({x:p.x,y:p.y,z:p.z,visibility:p.v*.7}));
-    OEF.st=null;return null;
-  }
-  OEF.lostAt=now;
-  const dt=OEF.t?Math.max(.008,Math.min(.12,(now-OEF.t)/1000)):1/30;
-  OEF.t=now;
-  if(!OEF.st||OEF.st.length!==raw.length){
-    OEF.st=raw.map(p=>({x:p.x,y:p.y,z:p.z||0,dx:0,dy:0,v:p.visibility??1,hold:now}));
-    return raw;
-  }
-  const minCut=1.4,beta=2.2,aD=oefAlpha(1.0,dt),out=new Array(raw.length);
-  for(let i=0;i<raw.length;i++){
-    const r=raw[i],s=OEF.st[i],rv=r.visibility??1;
-    if(rv<.35&&now-s.hold<280){s.v=Math.max(.2,s.v*.86);out[i]={x:s.x,y:s.y,z:s.z,visibility:s.v};continue}
-    const dist=Math.hypot(r.x-s.x,r.y-s.y);
-    let tx=r.x,ty=r.y;
-    if(dist>.22&&rv<.72){tx=s.x+(r.x-s.x)*.25;ty=s.y+(r.y-s.y)*.25}
-    const vx=(tx-s.x)/dt,vy=(ty-s.y)/dt;
-    s.dx+=aD*(vx-s.dx);s.dy+=aD*(vy-s.dy);
-    const a=oefAlpha(minCut+beta*Math.hypot(s.dx,s.dy),dt);
-    s.x+=a*(tx-s.x);s.y+=a*(ty-s.y);s.z+=a*((r.z||0)-s.z);
-    s.v+=.35*(rv-s.v);
-    if(rv>=.35)s.hold=now;
-    out[i]={x:s.x,y:s.y,z:s.z,visibility:s.v};
-  }
-  return out;
-}
 async function initAI(){
   aiState('load','Memuat AI…');
   const {PoseLandmarker,FilesetResolver}=await withTimeout(import(MP+"/vision_bundle.mjs"),30000);
   const fs=await withTimeout(FilesetResolver.forVisionTasks(MP+"/wasm"),30000);
-  const mk=(m,d)=>({baseOptions:{modelAssetPath:m,delegate:d},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55,minTrackingConfidence:.55});
-  let ok=null;
-  for(const [m,d] of [[POSE_FULL,"GPU"],[POSE_FULL,"CPU"],[POSE_LITE,"GPU"],[POSE_LITE,"CPU"]]){
-    try{ok=await PoseLandmarker.createFromOptions(fs,mk(m,d));break}catch(e){}
-  }
-  if(!ok)throw new Error('pose_init_failed');
-  lm=ok;
+  const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:d},runningMode:"VIDEO",numPoses:1});
+  try{lm=await PoseLandmarker.createFromOptions(fs,opts("GPU"))}catch(e){lm=await PoseLandmarker.createFromOptions(fs,opts("CPU"))}
   aiState('ok','AI siap');
 }
 let aiReady=null;
@@ -1372,21 +1334,17 @@ function drawCam(cv,lms,colors){
   if(!lms)return;
   const pt=i=>[W-(dx+lms[KP[i]].x*dw),dy+lms[KP[i]].y*dh,lms[KP[i]].visibility??1];
   const lw=Math.max(6,W/80);
-  c.save();c.lineCap='round';c.lineJoin='round';
-  for(const sg of SEG){if(sg.n==='SHO')continue;const a=pt(sg.a),b=pt(sg.b),mv=Math.min(a[2],b[2]);if(mv<.35)continue;
-    c.globalAlpha=Math.min(1,(mv-.28)/.28);
-    for(const [w,col] of [[lw+4,'#2a2340'],[lw,colors?.[sg.n]||'#ffc83d']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}}
-  c.globalAlpha=1;
+  for(const sg of SEG){if(sg.n==='SHO')continue;const a=pt(sg.a),b=pt(sg.b);if(a[2]<.5||b[2]<.5)continue;
+    for(const [w,col] of [[lw+4,'#2a2340'],[lw,colors?.[sg.n]||'#ffc83d']]){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}}
   const a=pt(1),b=pt(2);c.strokeStyle='#fff';c.lineWidth=lw*.7;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
-  for(let i=0;i<13;i++){const q=pt(i);if(q[2]<.35)continue;c.globalAlpha=Math.min(1,(q[2]-.28)/.28);c.fillStyle='#fff';c.strokeStyle='#2a2340';c.lineWidth=2;c.beginPath();c.arc(q[0],q[1],lw*.75,0,TAU);c.fill();c.stroke()}
-  c.restore();
+  for(let i=0;i<13;i++){const q=pt(i);if(q[2]<.5)continue;c.fillStyle='#fff';c.strokeStyle='#2a2340';c.lineWidth=2;c.beginPath();c.arc(q[0],q[1],lw*.75,0,TAU);c.fill();c.stroke()}
 }
 function loop(){
   requestAnimationFrame(loop);
   const now=performance.now();
   if(lm&&vid.readyState>=2&&vid.currentTime!==lastT&&(camOn||!vid.paused)&&now-lastDet>=32){
     lastT=vid.currentTime;lastDet=now;
-    const r=lm.detectForVideo(vid,now);lastLms=smoothLms(r.landmarks&&r.landmarks[0]||null,now);
+    const r=lm.detectForVideo(vid,now);lastLms=r.landmarks&&r.landmarks[0]||null;
     const np=lastLms?normalize(lastLms,vid.videoWidth,vid.videoHeight):null;
     if(tab==='main')kidTick(np,now);else if(tab==='guru')guruTick(np,now);
   }
