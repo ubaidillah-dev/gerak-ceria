@@ -729,7 +729,7 @@ textarea{resize:vertical;line-height:1.5}
     <button type="button" class="btn sm sky" id="cropRmBg">✨ Hapus background (PNG transparan)</button>
     <button type="button" class="btn sm ghost" id="cropUndoBg" hidden>Kembalikan asli</button>
   </div>
-  <div class="field" id="cropShapeWrap"><span>Bentuk potongan</span><div class="seg" id="cropShape" data-v="circle"><button type="button" data-v="circle">Bulat</button><button type="button" data-v="square">Bebas / PNG</button></div></div>
+  <div class="field" id="cropShapeWrap"><span>Bentuk potongan</span><div class="seg" id="cropShape" data-v="collar"><button type="button" data-v="collar">Kerah lancip</button><button type="button" data-v="circle">Bulat</button><button type="button" data-v="square">Bebas / PNG</button></div></div>
   <label class="field"><span>Nama</span><input id="cropName" maxlength="26" placeholder="Nama karakter / latar"></label>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="cropNo">Batal</button><button type="button" class="btn go" id="cropOk">Pakai gambar</button></div>
 </div></div>
@@ -1064,7 +1064,7 @@ const AST=new WeakMap();
 function drawAvatar(cv,p,scarf,opt={}){
   const cust=(SET.cChars||[]).find(x=>x.id===opt.char);
   const [W,H]=fit(cv),c=cv.getContext('2d'),time=opt.time??performance.now();
-  const ch=cust?{hero:1,fur:cust.color||'#3a9be8',suit:cust.color||'#3a9be8',belly:cust.color||'#3a9be8',bodyC:cust.color||'#3a9be8',limb:cust.color||'#3a9be8',hand:'#ffd2a6',foot:'#ffd2a6',customImg:cust.img,customMode:cust.mode||'head'}:(CHARS[opt.char]||CHARS.beruang);
+  const ch=cust?{hero:1,fur:cust.color||'#3a9be8',suit:cust.color||'#3a9be8',belly:cust.color||'#3a9be8',bodyC:cust.color||'#3a9be8',limb:cust.color||'#3a9be8',hand:'#ffd2a6',foot:'#ffd2a6',customImg:cust.img,customMode:cust.mode||'head',customShape:cust.shape||'collar'}:(CHARS[opt.char]||CHARS.beruang);
   const outf=!(ch.customImg&&ch.customMode==='full')?OUTFITS[opt.body!==undefined?opt.body:(SET.body||'')]:null;
   const gy=H*.84;c.clearRect(0,0,W,H);drawScene(c,W,H,gy,time);if(!p)return;
   const raw=p;p=fill(p);
@@ -1175,8 +1175,20 @@ function drawAvatar(cv,p,scarf,opt={}){
   c.save();c.translate(X(hd),Y(hd));c.rotate(-ha);c.scale(1.25,1.25);
   if(ch.customImg){
     const im=imgOf(ch.customImg);
-    if(im){const r=.9*S,asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
-      c.drawImage(im,-dw/2,-dh/2,dw,dh)}
+    if(im){
+      const r=.92*S,asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
+      const x0=-dw/2,y0=-dh/2+(ch.customShape==='circle'?0:.14*S);
+      c.save();
+      if(ch.customShape!=='circle'){
+        c.beginPath();
+        c.moveTo(x0,y0);c.lineTo(x0+dw,y0);c.lineTo(x0+dw,y0+dh*.62);
+        c.quadraticCurveTo(x0+dw*.84,y0+dh*.87,0,y0+dh*.99);
+        c.quadraticCurveTo(x0+dw*.16,y0+dh*.87,x0,y0+dh*.62);
+        c.closePath();c.clip();
+      }
+      c.drawImage(im,x0,y0,dw,dh);
+      c.restore();
+    }
     else e(0,0,.84,.78,0,ch.fur);
     c.restore();front.forEach(arm);return;
   }
@@ -2365,7 +2377,14 @@ async function removeBgFromImage(im){
   }catch(e){console.warn('bg-seg',e)}
   return floodRemoveBg(cv);
 }
-const cropSt={im:null,origIm:null,bgDone:false,kind:'char',x:0,y:0,z:1,w:280,h:280,drag:false,px:0,py:0,shape:'circle'};
+const cropSt={im:null,origIm:null,bgDone:false,kind:'char',x:0,y:0,z:1,w:280,h:280,drag:false,px:0,py:0,shape:'collar'};
+function collarPath(c,w,h){
+  c.beginPath();
+  c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,h*.62);
+  c.quadraticCurveTo(w*.84,h*.87,w/2,h*.98);
+  c.quadraticCurveTo(w*.16,h*.87,0,h*.62);
+  c.closePath();
+}
 segInit('cropShape',v=>{cropSt.shape=v;drawCrop()});
 function drawCrop(){
   const cv=$('cropCv'),c=cv.getContext('2d'),{im,w,h,x,y,z,kind,shape,bgDone}=cropSt;
@@ -2374,30 +2393,37 @@ function drawCrop(){
   const base=Math.max(w/im.width,h/im.height)*z,dw=im.width*base,dh=im.height*base;
   c.save();
   if(kind==='char'&&shape==='circle'){c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.clip()}
+  else if(kind==='char'&&shape==='collar'){collarPath(c,w,h);c.clip()}
   c.drawImage(im,w/2-dw/2+x,h/2-dh/2+y,dw,dh);
   c.restore();
   if(kind==='char'&&shape==='circle'&&!bgDone){c.strokeStyle='#3b2a22';c.lineWidth=4;c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.stroke()}
+  if(kind==='char'&&shape==='collar'){
+    c.save();c.strokeStyle='rgba(58,155,232,.8)';c.lineWidth=2.5;c.setLineDash([6,4]);
+    c.beginPath();c.moveTo(0,h*.62);c.quadraticCurveTo(w*.16,h*.87,w/2,h*.98);c.quadraticCurveTo(w*.84,h*.87,w,h*.62);c.stroke();c.restore();
+  }
 }
 async function runCropRmBg(){
   if(!cropSt.origIm||cropSt.kind!=='char')return;
   const b=$('cropRmBg');b.disabled=true;b.textContent='Menghapus background…';
   try{
     const cut=await removeBgFromImage(cropSt.origIm);
-    cropSt.im=cut;cropSt.bgDone=true;cropSt.shape='square';
-    segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})('square');
+    cropSt.im=cut;cropSt.bgDone=true;
+    const sh=$('upCharMode').value==='head'?'collar':'square';
+    cropSt.shape=sh;
+    segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(sh);
     $('cropUndoBg').hidden=false;drawCrop();
     setStatus('Background berhasil dibuat transparan (PNG)','ok');
   }catch(e){setStatus('Gagal menghapus background otomatis','err')}
   finally{b.disabled=false;b.textContent='✨ Hapus background (PNG transparan)'}
 }
 $('cropRmBg').onclick=runCropRmBg;
-$('cropUndoBg').onclick=()=>{if(!cropSt.origIm)return;cropSt.im=cropSt.origIm;cropSt.bgDone=false;cropSt.shape='circle';segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})('circle');$('cropUndoBg').hidden=true;drawCrop()};
+$('cropUndoBg').onclick=()=>{if(!cropSt.origIm)return;cropSt.im=cropSt.origIm;cropSt.bgDone=false;const sh=$('upCharMode').value==='head'?'collar':'square';cropSt.shape=sh;segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(sh);$('cropUndoBg').hidden=true;drawCrop()};
 function openCrop(file,kind){
   const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{URL.revokeObjectURL(u);
     const isChar=kind==='char',w=isChar?280:320,h=isChar?280:240;
     const cv=$('cropCv');cv.width=w;cv.height=h;
-    Object.assign(cropSt,{im,origIm:im,bgDone:false,kind,x:0,y:0,z:1,w,h,drag:false,shape:isChar&&$('upCharMode').value==='head'?'circle':'square'});
+    Object.assign(cropSt,{im,origIm:im,bgDone:false,kind,x:0,y:0,z:1,w,h,drag:false,shape:isChar&&$('upCharMode').value==='head'?'collar':'square'});
     $('cropShapeWrap').hidden=!isChar;$('cropBgWrap').hidden=!isChar;$('cropUndoBg').hidden=true;
     segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(cropSt.shape);
     $('cropZoom').value=1;$('cropZOut').textContent='1.0×';
@@ -2420,13 +2446,14 @@ $('cropOk').onclick=()=>{
   const base=Math.max(w/im.width,h/im.height)*z*sc,dw=im.width*base,dh=im.height*base;
   c.save();
   if(kind==='char'&&shape==='circle'){c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.clip()}
+  else if(kind==='char'&&shape==='collar'){collarPath(c,outW,outH);c.clip()}
   c.drawImage(im,outW/2-dw/2+x*sc,outH/2-dh/2+y*sc,dw,dh);
   c.restore();
   if(kind==='char'&&shape==='circle'&&!bgDone){c.strokeStyle='#3b2a22';c.lineWidth=4*sc;c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.stroke()}
   const img=kind==='char'?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.82);
   const name=$('cropName').value.trim().slice(0,26)||(kind==='char'?'Karakterku':'Latarku');
   if(kind==='char'){
-    const ch={id:'cc-'+Date.now(),name,img,mode:$('upCharMode').value,color:pick(['#3a9be8','#22a565','#ff9f1c','#8b5cf6','#ff5a5f'])};
+    const ch={id:'cc-'+Date.now(),name,img,mode:$('upCharMode').value,shape,color:pick(['#3a9be8','#22a565','#ff9f1c','#8b5cf6','#ff5a5f'])};
     SET.cChars=[...(SET.cChars||[]).slice(-7),ch];SET.char=ch.id;
     setStatus(`Karakter PNG “${name}” dipasang`,'ok');
   }else{
