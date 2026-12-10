@@ -1065,7 +1065,7 @@ const AST=new WeakMap();
 function drawAvatar(cv,p,scarf,opt={}){
   const cust=(SET.cChars||[]).find(x=>x.id===opt.char);
   const [W,H]=fit(cv),c=cv.getContext('2d'),time=opt.time??performance.now();
-  const ch=cust?{hero:1,fur:cust.color||'#3a9be8',suit:cust.color||'#3a9be8',belly:cust.color||'#3a9be8',bodyC:cust.color||'#3a9be8',limb:cust.color||'#3a9be8',hand:'#ffd2a6',foot:'#ffd2a6',customImg:cust.img,customMode:cust.mode||'head',customShape:cust.shape||'collar',customScale:cust.scale||1}:(CHARS[opt.char]||CHARS.beruang);
+  const ch=cust?{hero:1,fur:cust.color||'#3a9be8',suit:cust.color||'#3a9be8',belly:cust.color||'#3a9be8',bodyC:cust.color||'#3a9be8',limb:cust.color||'#3a9be8',hand:'#ffd2a6',foot:'#ffd2a6',neck:(cust.mode||'head')==='head'?.28:0,customImg:cust.img,customMode:cust.mode||'head',customShape:cust.shape||'collar',customScale:cust.scale||1}:(CHARS[opt.char]||CHARS.beruang);
   const outf=!(ch.customImg&&ch.customMode==='full')?OUTFITS[opt.body!==undefined?opt.body:(SET.body||'')]:null;
   const gy=H*.84;c.clearRect(0,0,W,H);drawScene(c,W,H,gy,time);if(!p)return;
   const raw=p;p=fill(p);
@@ -1172,13 +1172,24 @@ function drawAvatar(cv,p,scarf,opt={}){
   // tangan yang dekat wajah digambar di depan kepala, sisanya di belakang
   const ARMS=[[1,3,5],[2,4,6]],fh=[ms[0]+Math.sin(ha)*.8,ms[1]-Math.cos(ha)*.8],front=ARMS.filter(([s,el,w])=>Math.hypot(p[w][0]-fh[0],p[w][1]-fh[1])<.6);
   ARMS.filter(x=>!front.includes(x)).forEach(arm);
-  if(nk){poly([ms,hd],.46,ch.fur);if(ch.spots)for(const f of[.3,.6])blob(X([ms[0]+(hd[0]-ms[0])*f,0]),Y([0,ms[1]+(hd[1]-ms[1])*f]),.1*S,.08*S,0,ch.spots,false)}
+  if(nk){
+    if(ch.customImg){
+      const nTop=[ms[0]+Math.sin(ha)*.82,ms[1]-Math.cos(ha)*.82];
+      const nBot=[ms[0]-Math.sin(ha)*.06,ms[1]+Math.cos(ha)*.06];
+      poly([nBot,nTop],.38,'#f3c49d');
+      // bayangan tipis di bawah dagu agar leher menyatu alami dengan kepala
+      blob(X([ms[0]+Math.sin(ha)*.62,0]),Y([0,ms[1]-Math.cos(ha)*.62]),.19*S,.11*S,-ha,'rgba(120,65,30,.18)',false);
+    }else{
+      poly([ms,hd],.46,ch.fur);
+      if(ch.spots)for(const f of[.3,.6])blob(X([ms[0]+(hd[0]-ms[0])*f,0]),Y([0,ms[1]+(hd[1]-ms[1])*f]),.1*S,.08*S,0,ch.spots,false);
+    }
+  }
   c.save();c.translate(X(hd),Y(hd));c.rotate(-ha);c.scale(1.25,1.25);
   if(ch.customImg){
     const im=imgOf(ch.customImg);
     if(im){
-      const r=.8*S*(ch.customScale||1),asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
-      const yBottom=(ch.customShape==='circle'?.94:1.05)*S;
+      const r=.76*S*(ch.customScale||1),asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
+      const yBottom=(ch.customShape==='circle'?.66:.74)*S;
       const x0=-dw/2,y0=yBottom-dh;
       c.save();
       if(ch.customShape!=='circle'){
