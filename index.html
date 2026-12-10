@@ -629,7 +629,7 @@ textarea{resize:vertical;line-height:1.5}
   <h2 id="authT">Masuk akun sekolah</h2>
   <p class="note" style="margin-top:0">Satu akun untuk satu sekolah. Data murid dan nilai tersimpan online, aman walau laptop rusak, dan bisa dibuka dari laptop atau HP lain.</p>
   <form id="authForm" autocomplete="on" novalidate>
-    <label class="field" id="aSchoolF" hidden><span>Nama sekolah</span><input id="aSchool" maxlength="60" placeholder="Contoh: PAUD Annisa" autocomplete="organization"></label>
+    <label class="field" id="aSchoolF" hidden><span>Nama sekolah</span><input id="aSchool" maxlength="60" placeholder="Contoh: PAUD Ceria Kedungwuni" autocomplete="organization"></label>
     <label class="field" id="aMailF"><span>Email sekolah</span><input id="aMail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="nama@contoh.com"></label>
     <label class="field" id="aPassF"><span>Kata sandi <small class="muted">(minimal 8 karakter)</small></span><span class="pw"><input id="aPass" type="password" maxlength="72" autocomplete="current-password"><button type="button" id="aEye" aria-label="Tampilkan kata sandi" aria-pressed="false">👁</button></span></label>
     <label class="field" id="aPass2F" hidden><span>Ulangi kata sandi</span><input id="aPass2" type="password" maxlength="72" autocomplete="new-password"></label>
@@ -643,14 +643,14 @@ textarea{resize:vertical;line-height:1.5}
   <h2 id="setT">Data sekolah</h2>
   <p class="note" id="setLead" style="margin-top:0">Isi sekali saja. Data ini dipakai di kop laporan dan untuk mengunci menu guru.</p>
   <form id="setForm" autocomplete="off" novalidate>
-    <label class="field"><span>Nama sekolah</span><input id="sName" maxlength="60" required placeholder="Contoh: PAUD Annisa"></label>
+    <label class="field"><span>Nama sekolah</span><input id="sName" maxlength="60" required placeholder="Contoh: PAUD Ceria Kedungwuni"></label>
     <label class="field"><span>Nama guru</span><input id="sTeacher" maxlength="60" placeholder="Contoh: Bu Siti Aminah"></label>
-    <label class="field"><span>Kelas <small class="muted">(pisahkan dengan koma)</small></span><input id="sClasses" maxlength="200" required placeholder="Contoh: KB, TK A, TK B"></label>
+    <label class="field"><span>Kelas <small class="muted">(pisahkan dengan koma)</small></span><input id="sClasses" maxlength="200" required placeholder="Contoh: KB, PAUD A, PAUD B"></label>
     <div class="grid2">
       <label class="field"><span id="sPinLbl">PIN guru (4–6 angka)</span><input id="sPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password"></label>
       <label class="field"><span>Ulangi PIN</span><input id="sPin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password"></label>
     </div>
-    <p class="note">PIN mengunci tab <b>Rekam gerakan</b> dan <b>Nilai anak</b> serta tombol hapus, jadi anak hanya bisa bermain.</p>
+    <p class="note">PIN mengunci tab <b>Rekam gerakan</b> dan <b>Panel guru</b> serta tombol hapus, jadi anak hanya bisa bermain.</p>
     <div class="acct" id="acctBox" hidden><span>Akun sekolah: <b id="acctMail"></b> · data tersimpan online</span><button type="button" class="linkb" id="btnLogout">Keluar dari akun</button></div>
     <p class="err" id="setErr" role="alert"></p>
     <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="setSkip">Coba dulu tanpa data sekolah</button><button class="btn go" id="setSave">Simpan</button></div>
@@ -684,7 +684,7 @@ textarea{resize:vertical;line-height:1.5}
   <div class="hsteps">
     <div><b>1</b><p><strong>Rekam gerakan.</strong> Guru memperagakan di depan kamera, AI mengubahnya jadi animasi karakter. Sudah ada 9 gerakan contoh.</p></div>
     <div><b>2</b><p><strong>Anak menirukan.</strong> Pilih nama anak dan gerakan, tekan Mulai. Pakai <em>Mode anak</em> agar layar penuh.</p></div>
-    <div><b>3</b><p><strong>Lihat hasilnya.</strong> Bintang dan persen muncul langsung; perkembangan tiap anak ada di tab Nilai.</p></div>
+    <div><b>3</b><p><strong>Lihat hasilnya.</strong> Bintang dan persen muncul langsung; perkembangan tiap anak ada di tab Panel guru.</p></div>
   </div>
   <ul><li>Tombol cepat: <kbd>Spasi</kbd> mulai/berhenti, <kbd>F</kbd> mode anak, <kbd>Esc</kbd> tutup.</li><li>Butuh internet saat membuka pertama kali (untuk memuat AI). Video kamera tidak disimpan atau dikirim ke mana pun.</li><li>Gunakan Google Chrome dan izinkan kamera saat diminta.</li></ul>
   <button class="btn go wide" id="helpOk" style="margin-top:16px">Ayo mulai</button>
@@ -1290,7 +1290,7 @@ function finishGame(){
   const parts={};for(const f of keep)for(const k in f.pp){(parts[k]||(parts[k]=[0,0]));parts[k][0]+=f.pp[k][0];parts[k][1]+=f.pp[k][1]}
   stopGame();showPct(final);
   const nm=curKid||'Tamu',stars=final>=75?3:final>=55?2:final>=30?1:0;
-  const prev=hist.filter(h=>hname(h)===nm&&h.move===sel.name).reduce((m,h)=>Math.max(m,h.score),-1);
+  const prev=hist.filter(h=>hname(h)===nm&&hcls(h)===curCls&&h.move===sel.name).reduce((m,h)=>Math.max(m,h.score),-1);
   $('rStars').innerHTML=[0,1,2].map(i=>`<svg class="ic ${i<stars?'on':''}" style="--i:${i}"><use href="#i-star"/></svg>`).join('');
   $('rName').textContent=nm+' · '+sel.name;
   const msg=final>=75?'Hebat sekali!':final>=55?'Bagus, pintar!':final>=30?'Ayo, sedikit lagi!':'Yuk coba lagi pelan-pelan';
@@ -1501,7 +1501,7 @@ $('klass').onchange=()=>setCls($('klass').value);
 function openSetup(first,preName=''){
   $('setT').textContent=first?'Selamat datang! Isi data sekolah':'Pengaturan sekolah';
   $('setLead').textContent=first?'Isi sekali saja. Data ini dipakai di kop laporan dan untuk mengunci menu guru.':'Ubah nama sekolah, guru, kelas atau PIN.';
-  $('sName').value=SCH?.name||preName||'';$('sTeacher').value=SCH?.teacher||'';$('sClasses').value=SCH?CLS().map(c=>c.name).join(', '):'TK A, TK B';
+  $('sName').value=SCH?.name||preName||'';$('sTeacher').value=SCH?.teacher||'';$('sClasses').value=SCH?CLS().map(c=>c.name).join(', '):'PAUD A, PAUD B';
   $('sPin').value='';$('sPin2').value='';$('sPinLbl').textContent=SCH?.pin?'PIN baru (kosongkan jika tidak diganti)':'PIN guru (4–6 angka)';
   $('setSkip').textContent=first?'Coba dulu tanpa data sekolah':'Batal';$('setErr').textContent='';$('setup').hidden=false;$('sName').focus()}
 $('setSkip').onclick=()=>{const first=!SCH;$('setup').hidden=true;if(first){store.set('gc.trial',1);if(!store.get('gc.seen',0))showHelp()}};
