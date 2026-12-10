@@ -549,7 +549,7 @@ textarea{resize:vertical;line-height:1.5}
   </div>
   <div class="card lib">
     <div class="lib-head"><h2 class="h">Gerakan rekaman saya <span id="libCount"></span></h2>
-      <div class="act"><button class="btn sm ghost" id="btnExport"><svg class="ic"><use href="#i-down"/></svg>Ekspor .json</button><label class="btn sm ghost"><svg class="ic"><use href="#i-up"/></svg>Impor .json<input type="file" id="impFile" accept=".json,application/json" hidden></label></div></div>
+      <div class="act"><button class="btn sm ghost" id="btnExport"><svg class="ic"><use href="#i-down"/></svg>Ekspor Excel</button><label class="btn sm ghost"><svg class="ic"><use href="#i-up"/></svg>Impor Excel<input type="file" id="impFile" accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json" hidden></label></div></div>
     <div class="libgrid" id="mvList"></div>
   </div>
 </section>
@@ -579,10 +579,10 @@ textarea{resize:vertical;line-height:1.5}
     <p class="legend"><span class="lv BSB">BSB (Berkembang Sangat Baik) ≥75%</span><span class="lv BSH">BSH (Berkembang Sesuai Harapan) 55–74%</span><span class="lv MB">MB (Mulai Berkembang) 30–54%</span><span class="lv BB">BB (Belum Berkembang) &lt;30%</span><span class="muted">Angka = nilai terbaik anak pada gerakan itu. Ketuk nama untuk laporan anak.</span></p>
     <div class="mtx" id="mtxWrap"><table id="mtx"></table></div>
   </div>
-  <details class="card lib">
+  <details class="card lib" open>
     <summary class="h">Riwayat lengkap & data</summary>
     <div class="act" style="margin-top:12px">
-      <button class="btn sm ghost" id="btnBackup" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Cadangkan data</button>
+      <button class="btn sm ghost" id="btnBackup" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Cadangkan Excel</button>
       <label class="btn sm ghost"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Pulihkan<input type="file" id="bkFile" accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json" hidden></label>
       <button class="btn sm ghost" id="btnLocalUp" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Simpan online</button>
       <button class="btn sm ghost" id="btnClr" type="button">Hapus semua riwayat</button>
@@ -797,7 +797,7 @@ function frameAt(m,t){const f=m.frames,x=Math.max(0,Math.min(f.length-1,t*FPS)),
   if(i===j||k<1e-3)return f[i].p;const a=f[i].p,b=f[j].p;return a.map((q,n)=>[q[0]+(b[n][0]-q[0])*k,q[1]+(b[n][1]-q[1])*k,Math.min(q[2],b[n][2])])}
 
 /* ---------- menggambar karakter kartun ---------- */
-function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return[w,h]}
+function fit(cv){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return[cv.width,cv.height];const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return[w,h]}
 const OL='#3b2a22';
 const CH=[
  ['beruang','Beruang',{fur:'#c08552',belly:'#f6dcb4',limb:'#b07443',ear:'round',earIn:'#f2a7a0',muzzle:'#f6dcb4',nose:'#4a2c1a',hand:'#f6dcb4'}],
@@ -1433,6 +1433,37 @@ $('btnSave').onclick=()=>{
 };
 function ask(msg,fn,yes='Ya, hapus'){$('askMsg').textContent=msg;$('askYes').textContent=yes;$('ask').hidden=false;$('askNo').focus();$('askYes').onclick=()=>{$('ask').hidden=true;fn()};$('askNo').onclick=()=>$('ask').hidden=true}
 function iconBtn(href,label,fn,cls='btn sm ghost'){const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=`<svg class="ic"><use href="${href}"/></svg>`;b.onclick=fn;return b}
+let exportingVid=false;
+function exportMoveVideo(m,btn){
+  if(exportingVid){setStatus('Sedang menyiapkan video lain, tunggu sebentar…');return}
+  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){setStatus('Browser ini belum mendukung unduh video. Gunakan Google Chrome.','err');return}
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+  const ext=mime.includes('mp4')?'mp4':'webm';
+  const d=Math.max(2,dur(m)),cv=document.createElement('canvas');cv.width=720;cv.height=540;
+  const ctx=cv.getContext('2d'),ch=charFor(m.name,m.char);
+  let mr;try{mr=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:2500000}:undefined)}catch(e){setStatus('Gagal menyiapkan perekam video di browser ini.','err');return}
+  exportingVid=true;if(btn)btn.disabled=true;
+  setStatus(`Menyiapkan video “${m.name}” (${Math.ceil(d)} dtk)…`);
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{exportingVid=false;if(btn)btn.disabled=false;
+    const blob=new Blob(chunks,{type:mr.mimeType||mime||'video/webm'});
+    const fn=`gerak-ceria-${(m.name||'gerakan').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'gerakan'}.${ext}`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+    setStatus(`Video “${m.name}” diunduh (${fn})`,'ok')};
+  mr.start(200);
+  const t0=performance.now();
+  (function step(now){
+    const el=(now-t0)/1000;
+    const t=m.type==='pose'?0:Math.min(d,el);
+    drawAvatar(cv,frameAt(m,t),m.color,{bob:m.type==='pose'?now:0,char:ch,time:now});
+    ctx.save();ctx.font='800 28px "Baloo 2",Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    const tw=Math.min(640,ctx.measureText(m.name).width+40),bx=(720-tw)/2;
+    ctx.fillStyle='rgba(255,255,255,.94)';ctx.strokeStyle='#2a2340';ctx.lineWidth=3.5;
+    ctx.beginPath();ctx.roundRect(bx,18,tw,48,24);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#2a2340';ctx.fillText(m.name,360,43,600);ctx.restore();
+    if(el<d)requestAnimationFrame(step);else mr.stop();
+  })(t0);
+}
 function renderList(){
   const L=$('mvList');L.innerHTML='';$('libCount').textContent=moves.length?`(${moves.length})`:'';
   if(!moves.length){const p=document.createElement('p');p.className='empty';p.textContent='Belum ada rekaman. Ikuti 3 langkah di atas untuk membuat gerakan pertama Anda.';L.append(p);return}
@@ -1443,15 +1474,26 @@ function renderList(){
     const ren=iconBtn('#i-edit','Ganti nama',()=>{const inp=document.createElement('input');inp.value=m.name;inp.maxLength=40;inp.setAttribute('aria-label','Nama gerakan');nm.replaceWith(inp);inp.focus();inp.select();
       inp.onkeydown=ev=>{if(ev.key==='Enter')inp.blur();if(ev.key==='Escape'){inp.value=m.name;inp.blur()}};inp.onblur=()=>{m.name=inp.value.trim()||m.name;store.set('gc.moves',moves);renderList()}});
     const del=iconBtn('#i-trash','Hapus',()=>ask(`Hapus gerakan “${m.name}”? Tindakan ini tidak bisa dibatalkan.`,()=>{moves.splice(i,1);store.set('gc.moves',moves);renderList();setStatus('Gerakan dihapus')}));
-    act.append(play,ren,del);c.append(cv,nm,meta,act);L.append(c);
+    const vidBtn=iconBtn('#i-down','Unduh video karakter',()=>exportMoveVideo(m,vidBtn));
+    act.append(play,vidBtn,ren,del);c.append(cv,nm,meta,act);L.append(c);
     requestAnimationFrame(()=>drawAvatar(cv,frameAt(m,dur(m)*.4),m.color,{char:charFor(m.name,m.char),time:1000}));
   });
 }
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-$('btnExport').onclick=()=>{if(!moves.length){setStatus('Belum ada rekaman untuk diekspor');return}download('gerak-ceria-gerakan.json',JSON.stringify({app:'gerak-ceria',v:1,moves}),'application/json');setStatus(moves.length+' gerakan diekspor','ok')};
-$('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=(j.moves||[]).filter(m=>m&&typeof m.name==='string'&&Array.isArray(m.frames)&&m.frames.length>2);
+$('btnExport').onclick=()=>{if(!moves.length){setStatus('Belum ada rekaman untuk diekspor');return}
+  const payload={app:'gerak-ceria',v:1,moves},raw=JSON.stringify(payload),chunks=[];
+  for(let i=0;i<raw.length;i+=16000)chunks.push([raw.slice(i,i+16000)]);
+  const listSheet={name:'Daftar Gerakan',widths:[28,14,20,14,14],rows:[
+    [{v:(SCH?.name||'Gerak Ceria')+' · Daftar Gerakan Rekaman Guru',s:1}],[],[],
+    [{v:'Nama gerakan',s:2},{v:'Jenis',s:2},{v:'Karakter',s:2},{v:'Durasi (dtk)',s:2},{v:'Jumlah frame',s:2}],
+    ...moves.map(m=>[{v:m.name,s:7},{v:m.type==='pose'?'Pose diam':'Gerakan',s:7},{v:charName(charFor(m.name,m.char))||m.char,s:7},{v:+dur(m).toFixed(1),s:7},{v:m.frames.length,s:7}])
+  ]};
+  const dataSheet={name:'_GerakCeriaData',hidden:true,freeze:false,widths:[],rows:chunks};
+  const a=document.createElement('a');a.href=URL.createObjectURL(buildXlsx([listSheet,dataSheet]));a.download='gerak-ceria-gerakan.xlsx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  setStatus(moves.length+' gerakan diekspor ke Excel (.xlsx)','ok')};
+$('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=(/\.xlsx$/i.test(f.name)||f.type.includes('spreadsheet'))?await readBackupXlsx(f):JSON.parse(await f.text());const arr=(j.moves||[]).filter(m=>m&&typeof m.name==='string'&&Array.isArray(m.frames)&&m.frames.length>2);
   arr.forEach(m=>{m.id='m'+Date.now()+Math.random().toString(36).slice(2,6);m.name=String(m.name).slice(0,40);m.color=/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#ff5a5f';delete m.builtin;m.type=m.type==='pose'?'pose':'move';m.char=CHARS[m.char]?m.char:'beruang'});
-  moves.push(...arr);store.set('gc.moves',moves);renderList();setStatus(arr.length+' gerakan diimpor','ok')}catch(err){setStatus('File tidak bisa dibaca','err')}e.target.value=''};
+  moves.push(...arr);store.set('gc.moves',moves);renderList();setStatus(arr.length+' gerakan diimpor','ok')}catch(err){setStatus('File tidak bisa dibaca. Gunakan file gerakan .xlsx atau .json dari Gerak Ceria.','err')}e.target.value=''};
 
 /* ---------- nilai ---------- */
 const AVC=['#ff5a5f','#3a9be8','#22a565','#8b5cf6','#ff9f1c','#e0499a','#0fa5a5'];
@@ -1545,7 +1587,7 @@ const dfmt=ts=>new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'lon
 const mean=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
 const LOGO=document.querySelector('.brand svg').outerHTML;
 function kop(){return `<header>${LOGO}<div><h1>${esc(SCH?.name||'Gerak Ceria')}</h1><p>Laporan dari aplikasi Gerak Ceria · peraga gerak AI untuk PAUD</p></div></header>`}
-function sign(){return `<div class="sign"><div><p>Mengetahui,</p><p>Orang tua/wali</p><div class="sp"></div><p>(.................................)</p></div><div><p>${esc(dfmt(Date.now()))}</p><p>Guru kelas</p><div class="sp"></div><p>${esc(SCH?.teacher||'(.................................)')}</p></div></div>`}
+function sign(left='Orang tua/wali'){return `<div class="sign"><div><p>Mengetahui,</p><p>${esc(left)}</p><div class="sp"></div><p>(.................................)</p></div><div><p>${esc(dfmt(Date.now()))}</p><p>Guru kelas</p><div class="sp"></div><p>${esc(SCH?.teacher||'(.................................)')}</p></div></div>`}
 function perRows(){const t=sinceOf($('hPer').value);return t?hist.filter(h=>h.ts>=t):hist}
 function kidPage(name,cls){
   const rows=perRows().filter(h=>hname(h)===name&&hcls(h)===cls).slice().reverse();if(!rows.length)return'';
@@ -1575,7 +1617,7 @@ function classPage(cls){
   return `<section class="rp">${kop()}<h2>Rekap perkembangan motorik kasar kelas</h2>
   <table class="meta"><tr><td>Kelas</td><td>: <b>${esc(clsName(cls))}</b></td></tr><tr><td>Periode</td><td>: ${esc(span)}</td></tr><tr><td>Jumlah murid</td><td>: ${names.length}</td></tr></table>
   <table><thead><tr><th>Nama anak</th><th class="n">Percobaan</th><th class="n">Gerakan</th><th class="n">Nilai</th><th>Capaian</th></tr></thead><tbody>${tr||'<tr><td colspan="5">Belum ada murid.</td></tr>'}</tbody></table>
-  <p class="key">Nilai = rata-rata dari nilai terbaik setiap gerakan yang sudah dicoba. BSB = Berkembang Sangat Baik (≥75%) · BSH = Berkembang Sesuai Harapan (55–74%) · MB = Mulai Berkembang (30–54%) · BB = Belum Berkembang (&lt;30%).</p>${sign()}</section>`}
+  <p class="key">Nilai = rata-rata dari nilai terbaik setiap gerakan yang sudah dicoba. BSB = Berkembang Sangat Baik (≥75%) · BSH = Berkembang Sesuai Harapan (55–74%) · MB = Mulai Berkembang (30–54%) · BB = Belum Berkembang (&lt;30%).</p>${sign('Kepala PAUD')}</section>`}
 function doPrint(html){if(!html.trim()){setStatus('Belum ada nilai pada periode ini untuk dicetak','err');return}
   $('print').innerHTML=html;setTimeout(()=>{window.print()},60)}
 function printReport(list){doPrint(list.map(k=>kidPage(k.name,k.cls)).join(''))}
