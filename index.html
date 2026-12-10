@@ -623,6 +623,7 @@ textarea{resize:vertical;line-height:1.5}
     <button type="button" class="btn ghost" id="acSwitch">Ganti akun</button>
     <button type="button" class="btn go" id="acOut">Keluar</button>
   </div>
+  <button type="button" class="btn ghost wide" id="acPass" style="margin-top:8px">Ganti kata sandi</button>
   <button type="button" class="linkb muted2" id="acClose">Tutup</button>
 </div></div>
 <div class="modal" id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="authT" data-m="in"><div class="card help">
@@ -638,6 +639,12 @@ textarea{resize:vertical;line-height:1.5}
   </form>
   <div class="authlinks"><button type="button" class="linkb" id="aSwitch">Belum punya akun? Daftarkan sekolah</button><button type="button" class="linkb" id="aForgot">Lupa kata sandi?</button><button type="button" class="linkb" id="aBack" hidden>Kembali ke Masuk</button></div>
   <button type="button" class="linkb muted2" id="aLocal">Pakai tanpa akun (data hanya di perangkat ini)</button>
+</div></div>
+<div class="modal" id="maint" hidden role="dialog" aria-modal="true" aria-labelledby="maintT"><div class="card help">
+  <h2 id="maintT">Pembaruan Sistem (Maintenance)</h2>
+  <p style="margin:8px 0 12px;font-weight:700">Aplikasi Gerak Ceria baru saja diperbarui untuk penyesuaian kelas PAUD. Akun dan data sekolah Anda tetap aman di server.</p>
+  <p class="note" style="margin:0 0 16px">Silakan masuk ulang dengan akun sekolah Anda agar data terbaru termuat dengan benar.</p>
+  <button type="button" class="btn go wide" id="maintOk">Masuk ulang sekarang</button>
 </div></div>
 <div class="modal" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card help">
   <h2 id="setT">Data sekolah</h2>
@@ -668,7 +675,7 @@ textarea{resize:vertical;line-height:1.5}
   <form id="pinReset" hidden autocomplete="off">
     <label class="field"><span>Ketik nama sekolah persis seperti di pengaturan untuk membuat PIN baru</span><input id="pinSchool" maxlength="60"></label>
     <div class="grid2"><label class="field"><span>PIN baru</span><input id="pinNew" type="password" inputmode="numeric" maxlength="6"></label><label class="field"><span>Ulangi</span><input id="pinNew2" type="password" inputmode="numeric" maxlength="6"></label></div>
-    <button class="btn go" style="margin-top:12px;width:100%">Simpan PIN baru</button>
+    <div class="row2" style="grid-template-columns:1fr 1fr;margin-top:12px"><button type="button" class="btn ghost" id="pinBack">Kembali</button><button class="btn go">Simpan PIN baru</button></div>
   </form>
 </div></div>
 <div class="modal" id="bulk" hidden role="dialog" aria-modal="true" aria-labelledby="bulkT"><div class="card help">
@@ -1480,6 +1487,7 @@ $('pinForm').onsubmit=async e=>{e.preventDefault();
   if(await pinHash(v)===SCH.pin){pinFails=0;openUntil=Date.now()+20*60e3;saveOpen();$('pin').hidden=true;syncLock();const f=pinThen;pinThen=null;f&&f()}
   else{pinFails++;$('pinIn').value='';$('pinIn').focus();if(pinFails>=5){pinFails=0;pinWaitUntil=Date.now()+30000;$('pinErr').textContent='PIN salah 5 kali. Tunggu 30 detik.'}else $('pinErr').textContent='PIN salah, coba lagi.'}};
 $('pinForgot').onclick=()=>{$('pinForm').hidden=true;$('pinForgot').hidden=true;$('pinReset').hidden=false;$('pinSchool').value='';$('pinNew').value='';$('pinNew2').value='';$('pinErr').textContent='';$('pinSchool').focus()};
+$('pinBack').onclick=()=>{$('pinReset').hidden=true;$('pinForm').hidden=false;$('pinForgot').hidden=false;$('pinErr').textContent='';$('pinIn').focus()};
 $('pinReset').onsubmit=async e=>{e.preventDefault();const norm=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
   if(norm($('pinSchool').value)!==norm(SCH.name)){$('pinErr').textContent='Nama sekolah tidak cocok.';return}
   const a=$('pinNew').value.trim();if(!okPin(a)){$('pinErr').textContent='PIN harus 4–6 angka.';return}
@@ -1703,12 +1711,12 @@ function syncUI(state){
   if($('acct')&&!$('acct').hidden&&loggedIn())acctState();
   if($('btnAcct'))$('btnAcct').hidden=!loggedIn();
 }
-function openAuth(mode='in'){if(!CLOUD)return;setAuthMode(mode);$('authErr').textContent='';$('authOk').textContent='';$('auth').hidden=false;(mode==='up'?$('aSchool'):$('aMail')).focus()}
-function setAuthMode(m){$('auth').dataset.m=m;$('authT').textContent=m==='up'?'Daftarkan sekolah':m==='reset'?'Buat kata sandi baru':m==='forgot'?'Lupa kata sandi':'Masuk akun sekolah';
-  $('aSchoolF').hidden=m!=='up';$('aMailF').hidden=m==='reset';$('aPassF').hidden=m==='forgot';$('aPass2F').hidden=m!=='reset';
-  $('aGo').textContent=m==='up'?'Daftar':m==='reset'?'Simpan kata sandi':m==='forgot'?'Kirim link reset':'Masuk';
-  $('aSwitch').hidden=m==='reset';$('aSwitch').textContent=m==='up'?'Sudah punya akun? Masuk':'Belum punya akun? Daftarkan sekolah';
-  $('aForgot').hidden=m!=='in';$('aBack').hidden=m!=='forgot';$('aPass').autocomplete=m==='in'?'current-password':'new-password'}
+function openAuth(mode='in'){if(!CLOUD)return;setAuthMode(mode);$('authErr').textContent='';$('authOk').textContent='';if(mode==='change'||mode==='reset'){$('aPass').value='';$('aPass2').value=''}$('auth').hidden=false;(mode==='up'?$('aSchool'):(mode==='change'||mode==='reset')?$('aPass'):$('aMail')).focus()}
+function setAuthMode(m){const pwOnly=m==='reset'||m==='change';$('auth').dataset.m=m;$('authT').textContent=m==='up'?'Daftarkan sekolah':m==='reset'?'Buat kata sandi baru':m==='change'?'Ganti kata sandi':m==='forgot'?'Lupa kata sandi':'Masuk akun sekolah';
+  $('aSchoolF').hidden=m!=='up';$('aMailF').hidden=pwOnly;$('aPassF').hidden=m==='forgot';$('aPass2F').hidden=!pwOnly;
+  $('aGo').textContent=m==='up'?'Daftar':pwOnly?'Simpan kata sandi':m==='forgot'?'Kirim link reset':'Masuk';
+  $('aSwitch').hidden=pwOnly;$('aSwitch').textContent=m==='up'?'Sudah punya akun? Masuk':'Belum punya akun? Daftarkan sekolah';
+  $('aForgot').hidden=m!=='in';$('aBack').hidden=m!=='forgot';$('aLocal').textContent=m==='change'?'Batal':'Pakai tanpa akun (data hanya di perangkat ini)';$('aPass').autocomplete=m==='in'?'current-password':'new-password'}
 const authMsg=e=>{const m=(e.message||'').toLowerCase();
   if(e.code==='email_not_confirmed'||m.includes('not confirmed'))return 'Email belum dikonfirmasi. Buka email dari Supabase lalu klik link konfirmasinya.';
   if(e.code==='invalid_credentials'||m.includes('invalid login'))return 'Email atau kata sandi salah.';
@@ -1719,12 +1727,12 @@ const authMsg=e=>{const m=(e.message||'').toLowerCase();
 $('aEye').onclick=()=>{const i=$('aPass'),on=i.type==='password';i.type=on?'text':'password';$('aEye').setAttribute('aria-pressed',on);$('aEye').setAttribute('aria-label',on?'Sembunyikan kata sandi':'Tampilkan kata sandi')};
 $('aSwitch').onclick=()=>setAuthMode($('auth').dataset.m==='up'?'in':'up');
 $('aForgot').onclick=()=>setAuthMode('forgot');$('aBack').onclick=()=>setAuthMode('in');
-$('aLocal').onclick=()=>{$('auth').hidden=true;if(!SCH&&!store.get('gc.trial',0))openSetup(true)};
+$('aLocal').onclick=()=>{const isCh=$('auth').dataset.m==='change';$('auth').hidden=true;if(!isCh&&!SCH&&!store.get('gc.trial',0))openSetup(true)};
 $('authForm').onsubmit=async e=>{e.preventDefault();const m=$('auth').dataset.m,err=t=>{$('authErr').textContent=t};err('');$('authOk').textContent='';
   const mail=$('aMail').value.trim().toLowerCase(),pw=$('aPass').value,pw2=$('aPass2').value,sch=$('aSchool').value.trim().replace(/\s+/g,' ');
-  if(m!=='reset'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return err('Email belum benar.');
-  if((m==='up'||m==='reset')&&pw.length<8)return err('Kata sandi minimal 8 karakter.');
-  if(m==='reset'&&pw!==pw2)return err('Kedua kata sandi tidak sama.');
+  if(m!=='reset'&&m!=='change'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return err('Email belum benar.');
+  if((m==='up'||m==='reset'||m==='change')&&pw.length<8)return err('Kata sandi minimal 8 karakter.');
+  if((m==='reset'||m==='change')&&pw!==pw2)return err('Kedua kata sandi tidak sama.');
   if(m==='up'&&!sch)return err('Nama sekolah wajib diisi.');
   $('aGo').disabled=true;
   try{
@@ -1734,6 +1742,7 @@ $('authForm').onsubmit=async e=>{e.preventDefault();const m=$('auth').dataset.m,
       else{$('authOk').textContent='Akun dibuat. Buka email '+mail+', klik link konfirmasi, lalu kembali ke sini dan masuk.';setAuthMode('in');$('aMail').value=mail;$('aPass').value=''}}
     else if(m==='forgot'){await authReq('recover?redirect_to='+encodeURIComponent(APP_URL),{email:mail});$('authOk').textContent='Link untuk membuat kata sandi baru sudah dikirim ke '+mail+'.'}
     else if(m==='reset'){await authReq('user',{password:pw},'PUT',await token());$('auth').hidden=true;setStatus('Kata sandi baru tersimpan','ok');await afterLogin(false)}
+    else if(m==='change'){await authReq('user',{password:pw},'PUT',await token());$('auth').hidden=true;setStatus('Kata sandi baru tersimpan','ok')}
   }catch(x){err(authMsg(x))}finally{$('aGo').disabled=false}};
 $('syncChip').onclick=()=>{if(!loggedIn())openAuth('in');else openAcct()};
 function acctState(){const p=Object.keys(dirty).length,el=$('acState');
@@ -1750,6 +1759,7 @@ function doLogout(thenLogin){const pend=Object.keys(dirty).length;$('acct').hidd
     for(const k of['gc.sess','gc.school','gc.roster','gc.moves','gc.hist','gc.dirty','gc.syncAt','gc.bkAt','gc.pendSchool','gc.trial'])localStorage.removeItem(k);
     try{sessionStorage.removeItem('gc.tab');sessionStorage.removeItem('gc.open');sessionStorage.setItem('gc.after',thenLogin?'in':'')}catch(e){}
     location.reload()},thenLogin?'Ya, ganti akun':'Ya, keluar')}
+$('acPass').onclick=()=>needPin(()=>{$('acct').hidden=true;openAuth('change')});
 $('acOut').onclick=()=>needPin(()=>doLogout(false));
 $('acSwitch').onclick=()=>needPin(()=>doLogout(true));
 $('btnLocalUp').onclick=()=>openAuth('up');
@@ -1883,8 +1893,44 @@ syncSound();syncSchool();renderRoster();syncTurn();renderGal();showPct(0);reques
 syncUI();
 function restoreTab(){let t='main';try{t=sessionStorage.getItem('gc.tab')||'main'}catch(e){}if(t!=='main'&&tab==='main'&&$('tab-'+t)&&isOpen()&&!document.querySelector('.modal:not([hidden])'))goTab(t)}
 restoreTab();
+const MAINT_VER='2026-12-paud-v1';
+function migrateLocalTkToPaud(){
+  if(!SCH||!Array.isArray(SCH.classes))return;
+  const mapId=id=>typeof id==='string'?id.replace(/^c-tk(?=-|$)/,'c-paud'):id;
+  const mapNm=n=>typeof n==='string'?n.replace(/^tk/i,'PAUD'):n;
+  let changed=false;
+  const seen=new Set(),nextCls=[];
+  for(const c of SCH.classes){
+    const nid=mapId(c.id),nnm=mapNm(c.name);
+    if(nid!==c.id||nnm!==c.name)changed=true;
+    if(!seen.has(nid)){seen.add(nid);nextCls.push({id:nid,name:nnm})}
+  }
+  if(changed){
+    SCH.classes=nextCls;if(SCH.cur)SCH.cur=mapId(SCH.cur);
+    const nr={};
+    for(const [k,v] of Object.entries(roster||{})){const nk=mapId(k);nr[nk]=[...new Set([...(nr[nk]||[]),...(v||[])])]}
+    roster=nr;
+    for(const h of hist)if(h.cls)h.cls=mapId(h.cls);
+    store._quiet=1;store.set('gc.school',SCH);store.set('gc.roster',roster);store.set('gc.hist',hist);store._quiet=0;
+    reloadLocal();
+  }
+}
 (async()=>{
-  if(await handleAuthLink())return;
+  if(await handleAuthLink()){store.set('gc.maint',MAINT_VER);return}
+  if(store.get('gc.maint','')!==MAINT_VER){
+    store.set('gc.maint',MAINT_VER);
+    if(loggedIn()){
+      const lastMail=sess?.user?.email||'';
+      authReq('logout',null,'POST',sess.access_token).catch(()=>{});
+      for(const k of['gc.sess','gc.school','gc.roster','gc.moves','gc.hist','gc.dirty','gc.syncAt','gc.bkAt','gc.pendSchool','gc.trial'])localStorage.removeItem(k);
+      try{sessionStorage.removeItem('gc.tab');sessionStorage.removeItem('gc.open')}catch(e){}
+      sess=null;dirty={};lastSyncOk=0;reloadLocal();syncUI();
+      $('maintOk').onclick=()=>{$('maint').hidden=true;openAuth('in');if(lastMail){$('aMail').value=lastMail;$('aPass').focus()}};
+      $('maint').hidden=false;$('maintOk').focus();
+      return;
+    }
+    migrateLocalTkToPaud();
+  }
   if(loggedIn()){try{if(Object.keys(dirty).length)await syncNow();if(!Object.keys(dirty).length&&navigator.onLine)await pullAll()}catch(e){console.warn(e)}syncUI();restoreTab();if(!SCH)openSetup(true,store.get('gc.pendSchool',''));return}
   let after='';try{after=sessionStorage.getItem('gc.after')||'';sessionStorage.removeItem('gc.after')}catch(e){}
   if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth(after==='in'?'in':'up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
