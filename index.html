@@ -94,7 +94,9 @@ input[type=text],input:not([type]),select{min-height:46px;padding:8px 12px;borde
 .side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:0 4px 6px 0;margin-right:-4px}
 .side .card{padding:14px}
 .side .card{flex:none}
-.side .grow{flex:1 0 330px;min-height:330px;display:flex;flex-direction:column;gap:10px}
+.side .grow{flex:1 1 200px;min-height:200px;display:flex;flex-direction:column;gap:10px}
+.kidlinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-top:4px}.kidlinks .linkb{margin-top:0;padding:4px 0;font-size:13px}
+.sortlist{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:10px 0;text-align:left}.sortrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--soft);font-weight:800}.sortrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sortrow b{min-width:24px;color:var(--sky-d)}.sortrow button{min-height:32px;padding:2px 8px}
 .side .grow .h{margin:0}
 .roster{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow:auto;padding:2px}
 .kid{display:inline-flex;border:2.5px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
@@ -152,7 +154,7 @@ details>summary.h{margin:0}
 .btn.big.stop{background:var(--ink)}
 
 /* mode anak */
-body.focus .top,body.focus .side{display:none}
+body.focus .top,body.focus .side,body.focus #btnPlaySet{display:none}
 body.focus .play{grid-template-columns:minmax(0,1fr);height:calc(100dvh - 32px)}
 body.focus .stage-head h1{font-size:clamp(34px,4vw,56px)}
 
@@ -196,7 +198,7 @@ body.focus .stage-head h1{font-size:clamp(34px,4vw,56px)}
 .libc{border:2.5px solid var(--line);border-radius:18px;padding:8px;display:grid;gap:4px;background:#fff}
 .libc canvas{width:100%;aspect-ratio:4/3;border-radius:12px;border:2px solid var(--line)}
 .libc b{font-size:16px;margin-top:4px}.libc small{color:var(--muted);font-weight:700}
-.libc .act{margin-top:6px}.libc .act .btn{flex:1}
+.libc .act{margin-top:6px;gap:6px}.libc .act .btn{flex:1;padding:6px 8px}.libc .act .btn.go{flex:1 0 100%}
 .libc input{min-height:38px}
 
 /* --- NILAI --- */
@@ -476,7 +478,7 @@ textarea{resize:vertical;line-height:1.5}
     <div class="card">
       <h2 class="h">Siapa yang bermain?</h2>
       <div class="roster" id="roster"></div>
-      <button type="button" class="linkb" id="btnBulk">+ Tambah banyak murid sekaligus</button>
+      <div class="kidlinks"><button type="button" class="linkb" id="btnBulk">+ Tambah banyak murid</button><button type="button" class="linkb" id="btnSortKid">↕ Urutkan absen</button></div>
       <form class="addrow" id="addKid"><input id="kidNew" placeholder="Tambah nama murid" maxlength="30" aria-label="Nama murid baru"><button class="btn sm" aria-label="Tambah murid"><svg class="ic"><use href="#i-plus"/></svg></button></form>
     </div>
     <div class="card grow">
@@ -485,19 +487,14 @@ textarea{resize:vertical;line-height:1.5}
       <div class="seg" id="mvFilter" data-v="all" role="group" aria-label="Saring gerakan"><button data-v="all">Semua</button><button data-v="move">Gerak</button><button data-v="pose">Pose</button><button data-v="mine">Milik saya</button></div>
       <div class="mvlist" id="gal"></div>
     </div>
-    <details class="card" id="setBox">
-      <summary class="h">Pengaturan main</summary>
-      <div class="field"><span>Kecepatan contoh</span><div class="seg" id="speed" data-v="0.75"><button data-v="0.5">Pelan sekali</button><button data-v="0.75">Pelan</button><button data-v="1">Normal</button></div></div>
-      <div class="field"><span>Ulangi gerakan</span><div class="seg" id="reps" data-v="2"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button></div></div>
-      <label class="field"><span>Karakter</span><select id="kidChar"><option value="">Sesuai nama gerakan</option></select></label>
-      <label class="sw"><input type="checkbox" id="mirror" checked><i></i><span>Kiri–kanan boleh tertukar</span></label>
-    </details>
+
   </aside>
 
   <div class="stage" id="stage">
     <div class="stage-head">
       <div><small id="turn">Giliran: Tamu</small><h1 id="mvTitle">Gerakan</h1></div>
       <button class="btn ghost pickjump" id="btnPick" type="button"><svg class="ic"><use href="#i-down"/></svg><span>Ganti gerakan</span></button>
+      <button class="btn ghost" id="btnPlaySet" type="button" title="Atur kecepatan, putaran, dan karakter"><svg class="ic"><use href="#i-gear"/></svg><span>Pengaturan main</span></button>
       <button class="btn ghost" id="btnFocus" title="Tombol F"><svg class="ic"><use href="#i-full"/></svg><span>Mode anak</span></button>
     </div>
     <div class="duo">
@@ -684,6 +681,22 @@ textarea{resize:vertical;line-height:1.5}
   <textarea id="bulkIn" rows="9" aria-label="Daftar nama murid" placeholder="Aisyah&#10;Bima&#10;Citra"></textarea>
   <p class="note" id="bulkInfo"></p>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="bulkNo">Batal</button><button type="button" class="btn go" id="bulkOk">Tambahkan</button></div>
+</div></div>
+<div class="modal" id="playSet" hidden role="dialog" aria-modal="true" aria-labelledby="playSetT"><div class="card help">
+  <h2 id="playSetT">Pengaturan main</h2>
+  <p class="note" style="margin-top:0">Atur kecepatan contoh, jumlah putaran, karakter peraga, dan toleransi kiri–kanan.</p>
+  <div class="field"><span>Kecepatan contoh</span><div class="seg" id="speed" data-v="0.75"><button data-v="0.5">Pelan sekali</button><button data-v="0.75">Pelan</button><button data-v="1">Normal</button></div></div>
+  <div class="field"><span>Ulangi gerakan</span><div class="seg" id="reps" data-v="2"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button></div></div>
+  <label class="field"><span>Karakter</span><select id="kidChar"><option value="">Sesuai nama gerakan</option></select></label>
+  <label class="sw"><input type="checkbox" id="mirror" checked><i></i><span>Kiri–kanan boleh tertukar</span></label>
+  <button type="button" class="btn go wide" id="playSetOk" style="margin-top:16px">Selesai</button>
+</div></div>
+<div class="modal" id="sortKid" hidden role="dialog" aria-modal="true" aria-labelledby="sortKidT"><div class="card help">
+  <h2 id="sortKidT">Urutan absen murid</h2>
+  <p class="note" style="margin-top:0">Saat menekan <b>Anak berikutnya</b>, giliran otomatis mengikuti urutan absen di bawah ini.</p>
+  <div class="act" style="margin-top:10px"><button type="button" class="btn sm ghost" id="sortAZ">Urutkan A–Z</button></div>
+  <div class="sortlist" id="sortList"></div>
+  <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="sortNo">Batal</button><button type="button" class="btn go" id="sortOk">Simpan urutan</button></div>
 </div></div>
 <div id="print" aria-hidden="true"></div>
 <div class="modal" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="card help">
@@ -1150,11 +1163,11 @@ function renderRoster(){
     if(name){const x=document.createElement('button');x.type='button';x.className='kidx';x.textContent='×';x.setAttribute('aria-label','Hapus '+name);
       x.onclick=()=>needPin(()=>ask(`Hapus “${name}” dari daftar murid? Nilai yang sudah ada tetap tersimpan.`,()=>{kids=kids.filter(k=>k!==name);if(curKid===name)curKid='';saveKids();renderRoster();syncTurn()}));w.append(x)}
     R.append(w)};
-  mk('','Tamu');kids.forEach(k=>mk(k,k));
+  mk('','Tamu');kids.forEach((k,i)=>mk(k,(i+1)+'. '+k));
 }
 $('addKid').onsubmit=e=>{e.preventDefault();const n=$('kidNew').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n)return;
   if(!kids.includes(n)){kids.push(n);saveKids()}curKid=n;$('kidNew').value='';renderRoster();syncTurn()};
-function syncTurn(){$('turn').textContent='Giliran: '+(curKid||'Tamu')}
+function syncTurn(){const idx=curKid?kids.indexOf(curKid):-1;$('turn').textContent='Giliran: '+(curKid?(idx>=0?(idx+1)+'. ':'')+curKid:'Tamu')}
 
 /* ---------- daftar gerakan ---------- */
 let sel=BUILTIN[0],mvF='all';
@@ -1579,6 +1592,40 @@ $('bulkNo').onclick=()=>$('bulk').hidden=true;
 $('bulkOk').onclick=()=>{const add=$('bulkIn').value.split(/[\n,;\t]/).map(t=>t.replace(/^\s*\d+[.)]\s*/,'').trim().replace(/\s+/g,' ').slice(0,30)).filter(Boolean);
   let n=0;for(const k of add)if(!kids.includes(k)){kids.push(k);n++}saveKids();renderRoster();$('bulk').hidden=true;setStatus(n?n+' murid ditambahkan ke '+clsName(curCls):'Tidak ada nama baru','ok')};
 
+/* pengaturan main (modal) */
+$('btnPlaySet').onclick=()=>{$('playSet').hidden=false;$('playSetOk').focus()};
+$('playSetOk').onclick=()=>$('playSet').hidden=true;
+
+/* urutan absen murid */
+let sortDraft=[];
+function renderSortList(){
+  const box=$('sortList');box.innerHTML='';
+  if(!sortDraft.length){box.innerHTML='<p class="empty">Belum ada murid di kelas ini.</p>';return}
+  sortDraft.forEach((name,i)=>{
+    const row=document.createElement('div');row.className='sortrow';
+    const num=document.createElement('b');num.textContent=(i+1)+'.';
+    const nm=document.createElement('span');nm.textContent=name;
+    const up=document.createElement('button');up.type='button';up.className='btn sm ghost';up.textContent='▲';up.disabled=i===0;up.setAttribute('aria-label','Naikkan '+name);
+    up.onclick=()=>{[sortDraft[i-1],sortDraft[i]]=[sortDraft[i],sortDraft[i-1]];renderSortList()};
+    const dn=document.createElement('button');dn.type='button';dn.className='btn sm ghost';dn.textContent='▼';dn.disabled=i===sortDraft.length-1;dn.setAttribute('aria-label','Turunkan '+name);
+    dn.onclick=()=>{[sortDraft[i+1],sortDraft[i]]=[sortDraft[i],sortDraft[i+1]];renderSortList()};
+    row.append(num,nm,up,dn);box.append(row);
+  });
+}
+$('btnSortKid').onclick=()=>{
+  if(kids.length<2){setStatus('Tambahkan minimal 2 murid untuk mengatur urutan absen.');return}
+  sortDraft=kids.slice();renderSortList();$('sortKid').hidden=false;
+};
+$('sortAZ').onclick=()=>{sortDraft.sort((a,b)=>a.localeCompare(b,'id'));renderSortList()};
+$('sortNo').onclick=()=>$('sortKid').hidden=true;
+$('sortOk').onclick=()=>{
+  kids=sortDraft.slice();roster[curCls]=kids;saveKids();
+  SET.order=Object.assign({},SET.order,{[curCls]:kids.slice()});saveSet();
+  if(SCH)saveSch();
+  renderRoster();syncTurn();$('sortKid').hidden=true;
+  setStatus('Urutan absen kelas '+clsName(curCls)+' tersimpan','ok');
+};
+
 /* laporan perkembangan (cetak / simpan PDF) */
 const LVF=v=>{const l=LV(v);return `${l[0]} (${l[1]})`};
 const LV=v=>v>=75?['BSB','Berkembang Sangat Baik']:v>=55?['BSH','Berkembang Sesuai Harapan']:v>=30?['MB','Mulai Berkembang']:['BB','Belum Berkembang'];
@@ -1787,6 +1834,7 @@ async function pullAll(){
   moves=mv.map(x=>x.data);store.set('gc.moves',moves);
   hist=scs.map(r=>({id:r.id,sy:1,ts:Date.parse(r.ts),cls:r.cls||undefined,name:r.name,move:r.move,score:r.score,tki:r.tki,tka:r.tka,kaki:r.kaki}));store.set('gc.hist',hist);
   if(sc&&sc.settings&&Object.keys(sc.settings).length){Object.assign(SET,sc.settings);store.set('gc.set',SET)}
+  if(SET.order){for(const [cid,ord] of Object.entries(SET.order)){if(roster[cid]&&Array.isArray(ord)){const idx=n=>{const i=ord.indexOf(n);return i<0?9999:i};roster[cid].sort((a,b)=>idx(a)-idx(b))}}store.set('gc.roster',roster)}
   store._quiet=0;dirty={};_set('gc.dirty',dirty);lastSyncOk=Date.now();_set('gc.syncAt',lastSyncOk);
   curCls=SCH&&CLS().some(c=>c.id===SCH.cur)?SCH.cur:CLS()[0].id;kids=roster[curCls]||(roster[curCls]=[]);curKid='';
   syncSchool();renderRoster();syncTurn();renderGal();if(tab==='hist')renderHist();if(tab==='guru')renderList();
@@ -1996,7 +2044,7 @@ $('btnXlsx').onclick=()=>{
 function showHelp(){$('help').hidden=false;$('helpOk').focus()}
 $('btnHelp').onclick=showHelp;$('helpOk').onclick=()=>{$('help').hidden=true;store.set('gc.seen',1)};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
+  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk','playSet','sortKid','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||![...document.querySelectorAll('.modal')].every(m=>m.hidden))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(tab==='main'){if(e.code==='Space'){e.preventDefault();$('btnStart').click()}else if(e.key==='f'||e.key==='F')setFocus(!document.body.classList.contains('focus'))}
