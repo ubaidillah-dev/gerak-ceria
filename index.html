@@ -97,6 +97,7 @@ input[type=text],input:not([type]),select{min-height:46px;padding:8px 12px;borde
 .side .grow{flex:1 1 200px;min-height:200px;display:flex;flex-direction:column;gap:10px}
 .kidlinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-top:4px}.kidlinks .linkb{margin-top:0;padding:4px 0;font-size:13px}
 .sortlist{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:10px 0;text-align:left}.sortrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--soft);font-weight:800}.sortrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sortrow b{min-width:24px;color:var(--sky-d)}.sortrow button{min-height:32px;padding:2px 8px}
+.cropbox{display:grid;place-items:center;margin:10px 0}.cropbox canvas{border:3px solid var(--line);border-radius:16px;background:repeating-conic-gradient(#efe8d8 0% 25%,#fff 0% 50%) 50%/16px 16px;cursor:grab;touch-action:none;max-width:100%}.cropbox canvas:active{cursor:grabbing}#imgCrop{z-index:26}
 .side .grow .h{margin:0}
 .kidcur{width:100%;min-height:44px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:2.5px solid var(--line);border-radius:14px;background:var(--sun);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--line);text-align:left}
 .kidcur span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -713,6 +714,15 @@ textarea{resize:vertical;line-height:1.5}
   <div class="sortlist" id="sortList"></div>
   <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="sortNo">Batal</button><button type="button" class="btn go" id="sortOk">Simpan urutan</button></div>
 </div></div>
+<div class="modal" id="imgCrop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT"><div class="card help">
+  <h2 id="cropT">Potong &amp; pratinjau gambar</h2>
+  <p class="note" style="margin-top:0">Geser gambar dengan mouse/jari dan atur perbesaran agar pas, otomatis tersimpan sebagai PNG.</p>
+  <div class="cropbox"><canvas id="cropCv" width="280" height="280"></canvas></div>
+  <label class="field"><span>Perbesar (<output id="cropZOut">1.0×</output>)</span><input type="range" id="cropZoom" min="0.5" max="3.5" step="0.05" value="1"></label>
+  <div class="field" id="cropShapeWrap"><span>Bentuk potongan</span><div class="seg" id="cropShape" data-v="circle"><button type="button" data-v="circle">Bulat (kepala)</button><button type="button" data-v="square">Kotak</button></div></div>
+  <label class="field"><span>Nama</span><input id="cropName" maxlength="26" placeholder="Nama karakter / latar"></label>
+  <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="cropNo">Batal</button><button type="button" class="btn go" id="cropOk">Pakai gambar</button></div>
+</div></div>
 <div id="print" aria-hidden="true"></div>
 <div class="modal" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="card help">
   <h2 id="helpT">Selamat datang di Gerak Ceria</h2>
@@ -1007,7 +1017,7 @@ function drawAvatar(cv,p,scarf,opt={}){
   c.save();c.translate(X(hd),Y(hd));c.rotate(-ha);c.scale(1.25,1.25);
   if(ch.customImg){
     const im=imgOf(ch.customImg);
-    if(im){const r=1.02*S,asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
+    if(im){const r=.9*S,asp=im.width/im.height,dw=asp>=1?r*2:r*2*asp,dh=asp>=1?r*2/asp:r*2;
       c.drawImage(im,-dw/2,-dh/2,dw,dh)}
     else e(0,0,.84,.78,0,ch.fur);
     c.restore();front.forEach(arm);return;
@@ -2091,7 +2101,7 @@ $('btnXlsx').onclick=()=>{
 function showHelp(){$('help').hidden=false;$('helpOk').focus()}
 $('btnHelp').onclick=showHelp;$('helpOk').onclick=()=>{$('help').hidden=true;store.set('gc.seen',1)};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const id of['ask','result','help','pin','bulk','playSet','sortKid','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
+  if(e.key==='Escape'){for(const id of['imgCrop','ask','result','help','pin','bulk','playSet','sortKid','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||![...document.querySelectorAll('.modal')].every(m=>m.hidden))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(tab==='main'){if(e.code==='Space'){e.preventDefault();$('btnStart').click()}else if(e.key==='f'||e.key==='F')setFocus(!document.body.classList.contains('focus'))}
@@ -2117,17 +2127,65 @@ function rebuildCustomUI(){
 rebuildCustomUI();
 $('kidChar').onchange=()=>{SET.char=$('kidChar').value;saveSet();$('delChar').hidden=!(SET.cChars||[]).some(c=>c.id===SET.char)};
 $('kidBg').onchange=()=>{SET.bg=$('kidBg').value;saveSet();$('delBg').hidden=!(SET.cBgs||[]).some(b=>b.id===SET.bg)};
-$('upChar').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const img=await shrinkImg(f,300,300,true);const name=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,26)||'Karakterku';
-    const c={id:'cc-'+Date.now(),name,img,mode:$('upCharMode').value,color:pick(['#3a9be8','#22a565','#ff9f1c','#8b5cf6','#ff5a5f'])};
-    SET.cChars=[...(SET.cChars||[]).slice(-7),c];SET.char=c.id;saveSet();rebuildCustomUI();renderGal();
-    setStatus(`Karakter “${name}” ditambahkan`,'ok')}catch(err){setStatus('Gambar karakter tidak bisa dibaca','err')}};
+const cropSt={im:null,kind:'char',x:0,y:0,z:1,w:280,h:280,drag:false,px:0,py:0,shape:'circle'};
+segInit('cropShape',v=>{cropSt.shape=v;drawCrop()});
+function drawCrop(){
+  const cv=$('cropCv'),c=cv.getContext('2d'),{im,w,h,x,y,z,kind,shape}=cropSt;
+  if(!im)return;
+  c.clearRect(0,0,w,h);
+  const base=Math.max(w/im.width,h/im.height)*z,dw=im.width*base,dh=im.height*base;
+  c.save();
+  if(kind==='char'&&shape==='circle'){c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.clip()}
+  c.drawImage(im,w/2-dw/2+x,h/2-dh/2+y,dw,dh);
+  c.restore();
+  if(kind==='char'&&shape==='circle'){c.strokeStyle='#3b2a22';c.lineWidth=4;c.beginPath();c.arc(w/2,h/2,w/2-6,0,TAU);c.stroke()}
+}
+function openCrop(file,kind){
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);
+    const isChar=kind==='char',w=isChar?280:320,h=isChar?280:240;
+    const cv=$('cropCv');cv.width=w;cv.height=h;
+    Object.assign(cropSt,{im,kind,x:0,y:0,z:1,w,h,drag:false,shape:isChar&&$('upCharMode').value==='head'?'circle':'square'});
+    $('cropShapeWrap').hidden=!isChar;
+    segInit('cropShape',v=>{cropSt.shape=v;drawCrop()})(cropSt.shape);
+    $('cropZoom').value=1;$('cropZOut').textContent='1.0×';
+    $('cropT').textContent=isChar?'Potong gambar karakter':'Potong gambar latar';
+    $('cropName').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,26)||(isChar?'Karakterku':'Latarku');
+    drawCrop();$('imgCrop').hidden=false;$('cropOk').focus()};
+  im.onerror=()=>{URL.revokeObjectURL(u);setStatus('Gambar tidak bisa dibaca','err')};
+  im.src=u;
+}
+$('cropCv').onpointerdown=e=>{cropSt.drag=true;cropSt.px=e.clientX;cropSt.py=e.clientY;$('cropCv').setPointerCapture(e.pointerId)};
+$('cropCv').onpointermove=e=>{if(!cropSt.drag)return;cropSt.x+=e.clientX-cropSt.px;cropSt.y+=e.clientY-cropSt.py;cropSt.px=e.clientX;cropSt.py=e.clientY;drawCrop()};
+$('cropCv').onpointerup=$('cropCv').onpointercancel=()=>{cropSt.drag=false};
+$('cropZoom').oninput=()=>{cropSt.z=+$('cropZoom').value;$('cropZOut').textContent=cropSt.z.toFixed(1)+'×';drawCrop()};
+$('cropNo').onclick=()=>{$('imgCrop').hidden=true;cropSt.im=null};
+$('cropOk').onclick=()=>{
+  const {im,kind,w,h,x,y,z,shape}=cropSt;if(!im)return;
+  const outW=kind==='char'?280:800,outH=kind==='char'?280:600,sc=outW/w;
+  const cv=document.createElement('canvas');cv.width=outW;cv.height=outH;const c=cv.getContext('2d');
+  const base=Math.max(w/im.width,h/im.height)*z*sc,dw=im.width*base,dh=im.height*base;
+  c.save();
+  if(kind==='char'&&shape==='circle'){c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.clip()}
+  c.drawImage(im,outW/2-dw/2+x*sc,outH/2-dh/2+y*sc,dw,dh);
+  c.restore();
+  if(kind==='char'&&shape==='circle'){c.strokeStyle='#3b2a22';c.lineWidth=4*sc;c.beginPath();c.arc(outW/2,outH/2,(w/2-6)*sc,0,TAU);c.stroke()}
+  const img=kind==='char'?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.82);
+  const name=$('cropName').value.trim().slice(0,26)||(kind==='char'?'Karakterku':'Latarku');
+  if(kind==='char'){
+    const ch={id:'cc-'+Date.now(),name,img,mode:$('upCharMode').value,color:pick(['#3a9be8','#22a565','#ff9f1c','#8b5cf6','#ff5a5f'])};
+    SET.cChars=[...(SET.cChars||[]).slice(-7),ch];SET.char=ch.id;
+    setStatus(`Karakter PNG “${name}” dipasang`,'ok');
+  }else{
+    const b={id:'bg-'+Date.now(),name,img};SET.cBgs=[...(SET.cBgs||[]).slice(-5),b];SET.bg=b.id;
+    setStatus(`Latar “${name}” dipasang`,'ok');
+  }
+  saveSet();rebuildCustomUI();renderGal();$('imgCrop').hidden=true;cropSt.im=null;
+};
+$('upChar').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f,'char')};
 $('upCharMode').onchange=()=>{const c=(SET.cChars||[]).find(x=>x.id===$('kidChar').value);if(c){c.mode=$('upCharMode').value;saveSet();setStatus('Mode tampilan karakter diperbarui','ok')}};
 $('delChar').onclick=()=>{const id=$('kidChar').value;SET.cChars=(SET.cChars||[]).filter(c=>c.id!==id);SET.char='';saveSet();rebuildCustomUI();renderGal();setStatus('Karakter sendiri dihapus')};
-$('upBg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const img=await shrinkImg(f,960,540,false);const name=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,26)||'Latarku';
-    const b={id:'bg-'+Date.now(),name,img};SET.cBgs=[...(SET.cBgs||[]).slice(-5),b];SET.bg=b.id;saveSet();rebuildCustomUI();renderGal();
-    setStatus(`Latar “${name}” dipasang`,'ok')}catch(err){setStatus('Gambar latar tidak bisa dibaca','err')}};
+$('upBg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f,'bg')};
 $('delBg').onclick=()=>{const id=$('kidBg').value;SET.cBgs=(SET.cBgs||[]).filter(b=>b.id!==id);SET.bg='';saveSet();rebuildCustomUI();renderGal();setStatus('Latar kembali ke Taman ceria')};
 syncSound();syncSchool();renderRoster();syncTurn();renderGal();showPct(0);requestAnimationFrame(loop);
 syncUI();
