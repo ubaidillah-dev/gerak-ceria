@@ -1215,12 +1215,14 @@ function tmrTick(now){
   $('tmrEl').textContent=main;$('tmrLeft').textContent=lab;$('tmr').dataset.s=st;$('tmrRing').style.strokeDashoffset=(113.1*(1-frac)).toFixed(1);
   $('tmr').setAttribute('aria-label',game.phase==='play'?`Sudah ${Math.floor(el)} detik, ${Math.ceil(left)} detik lagi`:`Durasi ${Math.round(T)} detik`);
 }
+let avaPrev=0,avaPos=0;
 function avaTick(now){
   tmrTick(now);
-  const m=sel,d=dur(m);let t;
+  const m=sel,d=dur(m)||1,dt=avaPrev?Math.min(.1,(now-avaPrev)/1000):0;avaPrev=now;
+  let t;
   if(game.phase==='play'){const el=(now-game.t0)/1000*(m.type==='pose'?1:game.speed);t=m.type==='pose'?0:el%d}
-  else if(game.phase==='count'||game.phase==='wait')t=0;
-  else t=((now/1000)*0.75)%d;
+  else if(game.phase==='count'||game.phase==='wait'){t=0;avaPos=0}
+  else{const sp=m.type==='pose'?1:(+SET.speed||.75);avaPos=(avaPos+dt*sp)%d;t=m.type==='pose'?0:avaPos}
   drawAvatar($('cvAva'),frameAt(m,t),m.color,{bob:m.type==='pose'?now:0,char:charOf(m),time:now});
 }
 function over(el,text,cls=''){el.className='over '+cls;el.textContent=text}
