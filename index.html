@@ -74,7 +74,7 @@ kbd{font:800 13px Nunito,sans-serif;border:2px solid var(--line);border-bottom-w
 .field{display:grid;gap:6px;margin-top:12px}
 .field>span{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
 input[type=text],input:not([type]),select{min-height:46px;padding:8px 12px;border-radius:12px;border:2.5px solid var(--line);background:#fff;font-size:16px;width:100%}
-.seg{display:flex;border:2.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.seg{display:flex;flex:none;border:2.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 .seg button{flex:1;min-height:42px;padding:6px 8px;line-height:1.1;border:0;border-left:2px solid var(--line);background:none;font-weight:800;font-size:14px;cursor:pointer}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--sun)}
@@ -85,7 +85,7 @@ input[type=text],input:not([type]),select{min-height:46px;padding:8px 12px;borde
 .sw i::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;border:2px solid var(--line);transition:left .15s}
 .sw input:checked+i{background:var(--leaf)}.sw input:checked+i::after{left:22px}
 .sw input:focus-visible+i{outline:3px solid var(--sky);outline-offset:2px}
-.search{display:flex;align-items:center;gap:8px;border:2.5px solid var(--line);border-radius:12px;padding:0 10px;background:#fff}
+.search{display:flex;flex:none;align-items:center;gap:8px;border:2.5px solid var(--line);border-radius:12px;padding:0 10px;background:#fff}
 .search input{border:0;min-height:42px;padding:0;outline:none}
 
 /* --- BERMAIN --- */
@@ -98,7 +98,11 @@ input[type=text],input:not([type]),select{min-height:46px;padding:8px 12px;borde
 .kidlinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-top:4px}.kidlinks .linkb{margin-top:0;padding:4px 0;font-size:13px}
 .sortlist{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:10px 0;text-align:left}.sortrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--soft);font-weight:800}.sortrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sortrow b{min-width:24px;color:var(--sky-d)}.sortrow button{min-height:32px;padding:2px 8px}
 .side .grow .h{margin:0}
-.roster{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:142px;overflow-y:auto;padding:2px 4px 2px 2px;align-content:start}
+.kidcur{width:100%;min-height:44px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:2.5px solid var(--line);border-radius:14px;background:var(--sun);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--line);text-align:left}
+.kidcur span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kidcur i{font-style:normal;font-size:16px;line-height:1;transition:transform .15s;flex:none}
+.kidcur[aria-expanded=true] i{transform:rotate(180deg)}
+.roster{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:160px;overflow-y:auto;padding:6px 4px 2px 2px;align-content:start}
 .kid{display:flex;align-items:stretch;width:100%;border:2.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
 .kidb{flex:1;min-width:0;text-align:left;border:0;background:none;padding:6px 12px;min-height:36px;font-weight:800;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kidb[aria-pressed=true]{background:var(--sun)}
@@ -477,7 +481,8 @@ textarea{resize:vertical;line-height:1.5}
   <aside class="side" aria-label="Panel guru">
     <div class="card">
       <h2 class="h">Siapa yang bermain?</h2>
-      <div class="roster" id="roster"></div>
+      <button type="button" class="kidcur" id="kidCur" aria-expanded="false" aria-controls="roster"><span id="kidCurTxt">Tamu</span><i aria-hidden="true">▾</i></button>
+      <div class="roster" id="roster" hidden></div>
       <div class="kidlinks"><button type="button" class="linkb" id="btnBulk">+ Tambah banyak murid</button><button type="button" class="linkb" id="btnSortKid">↕ Urutkan absen</button></div>
       <form class="addrow" id="addKid"><input id="kidNew" placeholder="Tambah nama murid" maxlength="30" aria-label="Nama murid baru"><button class="btn sm" aria-label="Tambah murid"><svg class="ic"><use href="#i-plus"/></svg></button></form>
     </div>
@@ -1159,7 +1164,7 @@ function renderRoster(){
   const R=$('roster');R.innerHTML='';
   const mk=(name,label)=>{const w=document.createElement('span');w.className='kid';
     const b=document.createElement('button');b.type='button';b.className='kidb';b.textContent=label;b.setAttribute('aria-pressed',curKid===name);
-    b.onclick=()=>{curKid=name;renderRoster();syncTurn()};w.append(b);
+    b.onclick=()=>{curKid=name;renderRoster();syncTurn();$('roster').hidden=true;$('kidCur').setAttribute('aria-expanded','false')};w.append(b);
     if(name){const x=document.createElement('button');x.type='button';x.className='kidx';x.textContent='×';x.setAttribute('aria-label','Hapus '+name);
       x.onclick=()=>needPin(()=>ask(`Hapus “${name}” dari daftar murid? Nilai yang sudah ada tetap tersimpan.`,()=>{kids=kids.filter(k=>k!==name);if(curKid===name)curKid='';saveKids();renderRoster();syncTurn()}));w.append(x)}
     R.append(w)};
@@ -1167,7 +1172,8 @@ function renderRoster(){
 }
 $('addKid').onsubmit=e=>{e.preventDefault();const n=$('kidNew').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n)return;
   if(!kids.includes(n)){kids.push(n);saveKids()}curKid=n;$('kidNew').value='';renderRoster();syncTurn()};
-function syncTurn(){const idx=curKid?kids.indexOf(curKid):-1;$('turn').textContent='Giliran: '+(curKid?(idx>=0?(idx+1)+'. ':'')+curKid:'Tamu')}
+$('kidCur').onclick=()=>{const open=$('roster').hidden;$('roster').hidden=!open;$('kidCur').setAttribute('aria-expanded',String(open))};
+function syncTurn(){const idx=curKid?kids.indexOf(curKid):-1,lbl=curKid?(idx>=0?(idx+1)+'. ':'')+curKid:'Tamu';$('turn').textContent='Giliran: '+lbl;if($('kidCurTxt'))$('kidCurTxt').textContent=lbl}
 
 /* ---------- daftar gerakan ---------- */
 let sel=BUILTIN[0],mvF='all';
