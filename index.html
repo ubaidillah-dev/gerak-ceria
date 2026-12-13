@@ -230,6 +230,58 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 .hist .lib-head .search{min-width:200px}
 .hist select{width:auto;min-width:180px}
 
+
+/* --- konfirmasi gestur tangan ala ISYARA di modal hasil (satu desktop) --- */
+#result>.card.res{max-width:940px;padding:20px 22px;text-align:left}
+.res-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.02fr);gap:20px;align-items:center}
+.res-left{text-align:center}
+.res-left .rstars svg{width:64px;height:64px}
+.res-left h2{font-size:32px;margin:2px 0 4px}
+.res-left .rpct b{font-size:44px}
+.res-left .parts{margin:12px 0 4px}
+.res-left .row3{margin-top:14px}
+.res-right{background:#fff9e6;border:2.5px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.gcam-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gcam-head h3{font:800 20px/1.1 "Baloo 2",sans-serif;margin:0}
+.gcam-tag{font-size:12px;font-weight:900;padding:3px 9px;border-radius:99px;background:#dcf5f0;color:#0d7563;border:2px solid #0d7563;white-space:nowrap}
+.gcam-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#0b1116;border:2.5px solid var(--line)}
+.gcam-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gcam-hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;z-index:2}
+.gcam-pill{background:rgba(11,17,22,.8);color:#fff;border:1.5px solid rgba(255,255,255,.22);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.gcam-pill.yes{background:rgba(13,117,99,.94);border-color:#4be6ca}
+.gcam-pill.no{background:rgba(217,119,6,.94);border-color:#fde68a}
+.gcam-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.gcam-dot.live{background:#4be6ca;box-shadow:0 0 0 3px rgba(75,230,202,.28)}
+.gcam-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gopt{background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:8px 10px;transition:transform .15s,background .15s,border-color .15s}
+.gopt.on-yes{background:#dcf5f0;border-color:#0d7563;transform:scale(1.02)}
+.gopt.on-no{background:#fef3c7;border-color:#d97706;transform:scale(1.02)}
+.gopt-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.gopt-ico{font-size:22px;line-height:1;flex:none}
+.gopt-txt b{display:block;font-size:13.5px;line-height:1.15}
+.gopt-txt small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.2}
+.gopt-bar{display:flex;align-items:center;gap:6px}
+.gopt-tr{flex:1;height:10px;background:#ece6d4;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
+.gopt-tr i{display:block;height:100%;width:0;transition:width .08s linear}
+.gopt-tr i.yes{background:#0d7563}
+.gopt-tr i.no{background:#d97706}
+.gopt-bar span{font-size:11.5px;font-weight:900;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+#readyGest>.card{max-width:560px;padding:20px 22px;text-align:center}
+.rg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.rg-step{font-size:13px;font-weight:900;color:#1c5fa8;background:var(--sky2);border:2px solid #1c5fa8;border-radius:99px;padding:3px 11px}
+.rg-title{font:800 30px/1.1 "Baloo 2",sans-serif;margin:4px 0 2px}
+.rg-sub{margin:0 0 12px;font-size:14.5px;font-weight:700;color:var(--muted)}
+.rg-cam{margin-bottom:12px}
+.rg-acts{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;margin-top:12px}
+@media(max-width:520px){.rg-acts{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .res-grid{grid-template-columns:1fr;gap:14px}
+  .gcam-opts{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .gcam-opts{grid-template-columns:1fr}
+}
+
 /* --- modal & toast --- */
 .modal{position:fixed;inset:0;background:rgba(42,35,64,.55);display:grid;place-items:center;padding:16px;z-index:20}
 #ask,#pin{z-index:25}#acct{z-index:22}
@@ -599,12 +651,69 @@ textarea{resize:vertical;line-height:1.5}
 
 <!-- ================= MODAL ================= -->
 <div class="modal" id="result" hidden role="dialog" aria-modal="true" aria-labelledby="rMsg"><div class="card res">
-  <div class="rstars" id="rStars"></div>
-  <p class="rname" id="rName"></p>
-  <h2 id="rMsg"></h2>
-  <div class="rpct"><b id="rPct">0%</b><span id="rBest"></span></div>
-  <div class="parts" id="rParts"></div>
-  <div class="row3"><button class="btn ghost" id="rOther">Gerakan lain</button><button class="btn ghost" id="rNext">Anak berikutnya</button><button class="btn go" id="rAgain">Coba lagi</button></div>
+  <div class="res-grid">
+    <div class="res-left">
+      <div class="rstars" id="rStars"></div>
+      <p class="rname" id="rName"></p>
+      <h2 id="rMsg"></h2>
+      <div class="rpct"><b id="rPct">0%</b><span id="rBest"></span></div>
+      <div class="parts" id="rParts"></div>
+      <div class="row3"><button class="btn ghost" id="rOther">Gerakan lain</button><button class="btn ghost" id="rNext">Anak berikutnya</button><button class="btn go" id="rAgain">Coba lagi</button></div>
+    </div>
+    <div class="res-right" aria-label="Konfirmasi gestur tangan">
+      <div class="gcam-head">
+        <h3>Apakah mau bermain lagi?</h3>
+        <span class="gcam-tag">Gestur Tangan ISYARA</span>
+      </div>
+      <div class="gcam-box">
+        <canvas id="cvGest" width="640" height="480"></canvas>
+        <div class="gcam-hud">
+          <span class="gcam-pill" id="gCamPill"><i class="gcam-dot" id="gCamDot"></i><span id="gCamTxt">Menyiapkan kamera…</span></span>
+          <span class="gcam-pill" id="gLivePill">Tunjukkan tangan</span>
+        </div>
+      </div>
+      <div class="gcam-opts">
+        <div class="gopt" id="gOptYes">
+          <div class="gopt-top"><span class="gopt-ico" aria-hidden="true">👍</span><div class="gopt-txt"><b>Jempol → Main lagi</b><small>Tahan jempol ±1 dtk</small></div></div>
+          <div class="gopt-bar"><div class="gopt-tr"><i class="yes" id="gBarYes"></i></div><span id="gPctYes">0%</span></div>
+        </div>
+        <div class="gopt" id="gOptNo">
+          <div class="gopt-top"><span class="gopt-ico" aria-hidden="true">👋</span><div class="gopt-txt"><b>Melambai → Selesai</b><small id="gNoSub">Lambaikan 3× → Lanjut murid</small></div></div>
+          <div class="gopt-bar"><div class="gopt-tr"><i class="no" id="gBarNo"></i></div><span id="gPctNo">0%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="modal" id="readyGest" hidden role="dialog" aria-modal="true" aria-labelledby="rgTitle"><div class="card">
+  <div class="rg-top">
+    <span class="rg-step" id="rgStep">Murid 1 dari 1</span>
+    <span class="gcam-tag">Gestur Siap ISYARA</span>
+  </div>
+  <h2 class="rg-title" id="rgTitle">Giliran: Murid</h2>
+  <p class="rg-sub" id="rgSub">Berdiri di depan kamera, lalu acungkan jempol 👍 jika sudah siap mulai!</p>
+  <div class="gcam-box rg-cam">
+    <canvas id="cvReady" width="640" height="480"></canvas>
+    <div class="gcam-hud">
+      <span class="gcam-pill"><i class="gcam-dot" id="rCamDot"></i><span id="rCamTxt">Kamera gestur aktif</span></span>
+      <span class="gcam-pill" id="rLivePill">Acungkan jempol 👍</span>
+    </div>
+  </div>
+  <div class="gcam-opts" style="text-align:left">
+    <div class="gopt" id="rOptGo">
+      <div class="gopt-top"><span class="gopt-ico" aria-hidden="true">👍</span><div class="gopt-txt"><b>Jempol → Mulai</b><small>Tahan jempol ±1 dtk</small></div></div>
+      <div class="gopt-bar"><div class="gopt-tr"><i class="yes" id="rBarGo"></i></div><span id="rPctGo">0%</span></div>
+    </div>
+    <div class="gopt" id="rOptExit">
+      <div class="gopt-top"><span class="gopt-ico" aria-hidden="true">👋</span><div class="gopt-txt"><b>Melambai → Keluar</b><small>Lambaikan 3× → Gerakan lain</small></div></div>
+      <div class="gopt-bar"><div class="gopt-tr"><i class="no" id="rBarExit"></i></div><span id="rPctExit">0%</span></div>
+    </div>
+  </div>
+  <div class="rg-acts">
+    <button type="button" class="btn go sm" id="rgStart">▶ Mulai sekarang</button>
+    <button type="button" class="btn ghost sm" id="rgSkip">Lewati murid</button>
+    <button type="button" class="btn ghost sm" id="rgClose">Tutup</button>
+  </div>
 </div></div>
 <div class="modal" id="ask" hidden role="dialog" aria-modal="true"><div class="card">
   <p id="askMsg" style="font-weight:800;font-size:18px;margin:0"></p>
@@ -1356,15 +1465,17 @@ function say(t,done){
 }
 
 /* ---------- AI & kamera ---------- */
-let lm=null,vid=$('vid'),camOn=false,lastT=-1,lastLms=null,lastDet=0;
+let lm=null,handLm=null,vid=$('vid'),camOn=false,lastT=-1,lastLms=null,lastDet=0,lastHandTs=0;
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 async function initAI(){
   aiState('load','Memuat AI…');
-  const {PoseLandmarker,FilesetResolver}=await withTimeout(import(MP+"/vision_bundle.mjs"),30000);
+  const {PoseLandmarker,HandLandmarker,FilesetResolver}=await withTimeout(import(MP+"/vision_bundle.mjs"),30000);
   const fs=await withTimeout(FilesetResolver.forVisionTasks(MP+"/wasm"),30000);
   const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:d},runningMode:"VIDEO",numPoses:1});
   try{lm=await PoseLandmarker.createFromOptions(fs,opts("GPU"))}catch(e){lm=await PoseLandmarker.createFromOptions(fs,opts("CPU"))}
   aiState('ok','AI siap');
+  const hopts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:d},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.5});
+  (async()=>{try{handLm=await HandLandmarker.createFromOptions(fs,hopts("GPU"))}catch(e){try{handLm=await HandLandmarker.createFromOptions(fs,hopts("CPU"))}catch(err){console.warn('handLm',err)}}})();
 }
 let aiReady=null;
 function loadAI(){aiReady=initAI().then(()=>true).catch(e=>{lm=null;aiState('err','AI gagal · coba lagi');setStatus('AI gagal dimuat. Periksa koneksi internet, lalu ketuk tombol "AI gagal · coba lagi" di atas.','err');console.warn(e);return false});return aiReady}
@@ -1395,6 +1506,14 @@ function drawCam(cv,lms,colors){
 function loop(){
   requestAnimationFrame(loop);
   const now=performance.now();
+  if(!$('result').hidden){
+    gestTick(now);
+    return;
+  }
+  if(!$('readyGest').hidden){
+    readyGestTick(now);
+    return;
+  }
   if(lm&&vid.readyState>=2&&vid.currentTime!==lastT&&(camOn||!vid.paused)&&now-lastDet>=32){
     lastT=vid.currentTime;lastDet=now;
     const r=lm.detectForVideo(vid,now);lastLms=r.landmarks&&r.landmarks[0]||null;
@@ -1604,15 +1723,327 @@ function finishGame(){
   $('rParts').innerHTML='';
   for(const k of['tki','tka','kaki']){if(pv[k]==null)continue;const r=document.createElement('div'),l=document.createElement('span'),tr=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');
     l.textContent=PARTN[k];tr.className='track';tr.dataset.l=pv[k]>=70?'hi':pv[k]>=40?'mid':'';i.style.width=pv[k]+'%';tr.append(i);b.textContent=pv[k]+'%';r.append(l,tr,b);$('rParts').append(r)}
-  $('result').hidden=false;$('rAgain').focus();say((curKid?curKid+', ':'')+msg);if(stars>=2)confetti();else beep(440,.3);
+  $('result').hidden=false;$('rAgain').focus();startResultGesture();
+  const nxt=nextKidName();
+  say((curKid?curKid+', ':'')+msg+' Apakah mau bermain lagi? Acungkan jempol kalau mau, atau lambaikan tangan '+(nxt?'untuk lanjut ke '+nxt+'.':'kalau sudah selesai.'));
+  if(stars>=2)confetti();else beep(440,.3);
   hist.unshift({id:uuid(),ts:Date.now(),name:nm,cls:curCls,move:sel.name,score:final,tki:pv.tki,tka:pv.tka,kaki:pv.kaki});hist=hist.slice(0,20000);store.set('gc.hist',hist);keepData();
 }
+
+/* ---------- konfirmasi gestur tangan ala ISYARA (Jempol = Main lagi, Melambai = Tidak) ---------- */
+const HCON=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const gSt={readyAt:0,locked:false,lastDet:0,thumbStart:0,thumbP:0,waveSwings:0,waveDir:0,waveExtX:null,waveExtY:null,waveLastT:0,waveP:0,hands:null,handed:null};
+const gDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function gAngleDeg(a,b,c){
+  const v1x=a.x-b.x,v1y=a.y-b.y,v2x=c.x-b.x,v2y=c.y-b.y;
+  const m=Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y);
+  if(m<1e-6)return 180;
+  return Math.acos(Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/m)))*180/Math.PI;
+}
+function gIsThumbUp(h){
+  const w=h[0],palm=gDist(w,h[9]);
+  if(palm<1e-4)return false;
+  // Jempol harus benar-benar tegak ke atas (bukan tangan miring/salaman)
+  const dy=h[2].y-h[4].y,dx=Math.abs(h[4].x-h[2].x);
+  const thumbUp=h[4].y<h[3].y&&h[3].y<h[2].y&&h[4].y<h[5].y-palm*.22&&dy>dx*.85;
+  const thumbExt=gDist(h[4],h[2])>palm*.52&&gDist(h[4],h[5])>palm*.42&&gAngleDeg(h[2],h[3],h[4])>135;
+  if(!thumbUp||!thumbExt)return false;
+  // 4 jari lain wajib terlipat rapat (kepalan), tidak boleh ada jari yang lurus ke samping seperti bersalaman
+  let curled=0,straight=0;
+  for(const [mcp,pip,tip] of [[5,6,8],[9,10,12],[13,14,16],[17,18,20]]){
+    const dTip=gDist(h[tip],w),dPip=gDist(h[pip],w),ang=gAngleDeg(h[mcp],h[pip],h[tip]);
+    if(dTip>dPip*1.16&&ang>138)straight++;
+    if(dTip<dPip*1.06&&gDist(h[tip],h[mcp])<palm*.95&&ang<125)curled++;
+  }
+  return straight===0&&curled>=3;
+}
+function gIsOpenPalm(h){
+  const w=h[0];let ext=0;
+  for(const [mcp,pip,tip] of [[5,6,8],[9,10,12],[13,14,16],[17,18,20]]){
+    if(gDist(h[tip],w)>gDist(h[pip],w)*1.14&&h[tip].y<h[pip].y&&gAngleDeg(h[mcp],h[pip],h[tip])>135)ext++;
+  }
+  return ext>=3;
+}
+function gResetWave(st,decay){
+  st.waveSwings=0;st.waveDir=0;st.waveExtX=null;st.waveExtY=null;
+  st.waveP=decay?Math.max(0,st.waveP-decay):0;
+}
+function gUpdateWave(st,h,now){
+  const px=(h[9].x+h[12].x)*.5,py=(h[9].y+h[12].y)*.5,palm=gDist(h[0],h[9]);
+  const minSwing=Math.max(.075,palm*.55);
+  if(st.waveExtX===null){
+    st.waveExtX=px;st.waveExtY=py;st.waveLastT=now;
+    return false;
+  }
+  const dx=px-st.waveExtX,dy=py-st.waveExtY;
+  // Jika tangan bergerak naik/turun (vertikal lebih dominan), jangan hitung sebagai lambaian
+  if(Math.abs(dy)>Math.abs(dx)*1.15&&Math.abs(dy)>.04){
+    st.waveExtX=px;st.waveExtY=py;
+    if(now-st.waveLastT>1500)gResetWave(st,0);
+    return false;
+  }
+  if(Math.abs(dx)>=minSwing&&Math.abs(dx)>Math.abs(dy)*1.35){
+    const dir=dx>0?1:-1;
+    if(st.waveDir===0){
+      // Ayunan pertama hanya menetapkan arah awal, belum dihitung lambaian sampai berbalik arah
+      st.waveDir=dir;st.waveExtX=px;st.waveExtY=py;st.waveLastT=now;
+    }else if(dir===st.waveDir){
+      // Masih bergerak ke arah yang sama: geser titik puncak
+      st.waveExtX=px;st.waveExtY=py;
+    }else{
+      // Berbalik arah horizontal (kiri <-> kanan): hitung 1 lambaian sah
+      st.waveSwings++;st.waveDir=dir;st.waveExtX=px;st.waveExtY=py;st.waveLastT=now;
+    }
+  }
+  if(now-st.waveLastT>1500){
+    st.waveSwings=0;st.waveDir=0;st.waveExtX=px;st.waveExtY=py;
+  }
+  st.waveP=Math.min(1,st.waveSwings/3);
+  return st.waveSwings>=3;
+}
+function gRenderMeters(mode){
+  const yp=Math.round(Math.min(100,gSt.thumbP*100)),np=Math.round(Math.min(100,gSt.waveP*100));
+  $('gBarYes').style.width=yp+'%';$('gPctYes').textContent=yp+'%';
+  $('gBarNo').style.width=np+'%';$('gPctNo').textContent=np+'%';
+  $('gOptYes').classList.toggle('on-yes',mode==='thumb');
+  $('gOptNo').classList.toggle('on-no',mode==='wave');
+  const pill=$('gLivePill');pill.className='gcam-pill';
+  if(mode==='thumb'){pill.classList.add('yes');pill.textContent=`👍 Jempol (${yp}%)`}
+  else if(mode==='wave'){pill.classList.add('no');pill.textContent=`👋 Melambai (${gSt.waveSwings}/3)`}
+  else if(mode==='done-yes'){pill.classList.add('yes');pill.textContent='👍 Bermain lagi!'}
+  else if(mode==='done-no'){pill.classList.add('no');const n=nextKidName();pill.textContent=n?('👋 Lanjut: '+n):'👋 Selesai bermain'}
+  else pill.textContent='Tunjukkan tangan';
+}
+const sessionDone=new Set();
+function findNextUnplayed(excludeCur=true){
+  if(!kids.length)return '';
+  const n=kids.length,start=kids.indexOf(curKid);
+  for(let step=1;step<=n;step++){
+    const cand=kids[(start+step)%n];
+    if(excludeCur&&cand===curKid)continue;
+    if(!sessionDone.has(cand))return cand;
+  }
+  return '';
+}
+function nextKidName(){return findNextUnplayed(true)}
+function advanceNextKid(fromGesture){
+  if(!kids.length){
+    setFocus(false);
+    setStatus(fromGesture?'👋 Selesai! Tambahkan nama murid di panel “Siapa yang bermain?” agar bisa lanjut otomatis.':'Tambahkan nama murid di panel “Siapa yang bermain?”');
+    if(fromGesture)say('Baik, sampai jumpa lagi!');
+    else $('kidNew').focus();
+    return;
+  }
+  if(curKid&&kids.includes(curKid))sessionDone.add(curKid);
+  const nxt=findNextUnplayed(true);
+  if(!nxt){
+    sessionDone.clear();
+    curKid=kids[0]||'';
+    renderRoster();syncTurn();
+    setFocus(false);
+    beep(780,.25);
+    setStatus('🎉 Semua murid di kelas ini sudah selesai bermain! Klik Mulai untuk sesi baru.','ok');
+    say('Hebat! Semua murid sudah selesai bermain!');
+    return;
+  }
+  curKid=nxt;
+  renderRoster();syncTurn();
+  openReadyGesture(fromGesture);
+}
+const rgSt={readyAt:0,locked:false,lastDet:0,thumbStart:0,thumbP:0,waveSwings:0,waveDir:0,waveExtX:null,waveExtY:null,waveLastT:0,waveP:0,hands:null,handed:null};
+function rgRenderMeter(mode){
+  const yp=Math.round(Math.min(100,rgSt.thumbP*100)),np=Math.round(Math.min(100,rgSt.waveP*100));
+  $('rBarGo').style.width=yp+'%';$('rPctGo').textContent=yp+'%';
+  if($('rBarExit')){$('rBarExit').style.width=np+'%';$('rPctExit').textContent=np+'%'}
+  $('rOptGo').classList.toggle('on-yes',mode==='thumb'||mode==='done');
+  if($('rOptExit'))$('rOptExit').classList.toggle('on-no',mode==='wave'||mode==='exit');
+  const pill=$('rLivePill');pill.className='gcam-pill';
+  if(mode==='thumb'){pill.classList.add('yes');pill.textContent=`👍 Siap (${yp}%)`}
+  else if(mode==='wave'){pill.classList.add('no');pill.textContent=`👋 Keluar (${rgSt.waveSwings}/3)`}
+  else if(mode==='done'){pill.classList.add('yes');pill.textContent='👍 Mulai bermain!'}
+  else if(mode==='exit'){pill.classList.add('no');pill.textContent='👋 Pilih gerakan lain'}
+  else pill.textContent='👍 Mulai • 👋 Keluar';
+}
+async function openReadyGesture(fromGesture){
+  if(!camOn)await startCam();
+  const idx=Math.max(0,kids.indexOf(curKid));
+  const doneCount=Math.min(kids.length,sessionDone.size+1);
+  $('rgStep').textContent=`Murid ${doneCount} dari ${kids.length}`;
+  $('rgTitle').textContent=`Giliran: ${idx+1}. ${curKid}`;
+  $('rgSub').textContent=`Gerakan: ${sel.name} · 👍 Jempol untuk mulai, atau 👋 melambai untuk pilih gerakan lain.`;
+  Object.assign(rgSt,{readyAt:performance.now()+900,locked:false,lastDet:0,thumbStart:0,thumbP:0,waveSwings:0,waveDir:0,waveExtX:null,waveExtY:null,waveLastT:0,waveP:0,hands:null,handed:null});
+  rgRenderMeter('idle');
+  $('rCamDot').classList.toggle('live',camOn&&!!handLm);
+  $('rCamTxt').textContent=!camOn?'Kamera belum aktif':handLm?'Kamera aktif · 21 titik tangan':'Memuat deteksi tangan…';
+  $('readyGest').hidden=false;
+  setStatus((fromGesture?'👋 Lanjut ke giliran ':'Giliran ')+curKid+' — 👍 jempol untuk mulai, 👋 melambai untuk pilih gerakan lain','ok');
+  say('Sekarang giliran '+curKid+'. Acungkan jempol kalau sudah siap mulai, atau lambaikan tangan kalau mau pilih gerakan lain.');
+}
+function stopReadyGesture(){rgSt.locked=true;rgSt.hands=null;rgSt.handed=null}
+function readyGestTick(now){
+  const cv=$('cvReady');if(!cv)return;
+  const [W,H]=fit(cv),c=cv.getContext('2d');
+  c.fillStyle='#0b1116';c.fillRect(0,0,W,H);
+  if(vid.readyState<2||!camOn){
+    $('rCamDot').classList.remove('live');$('rCamTxt').textContent='Kamera tidak aktif';
+    return;
+  }
+  const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,dx=(W-dw)/2,dy=(H-dh)/2;
+  c.save();c.translate(W,0);c.scale(-1,1);c.drawImage(vid,dx,dy,dw,dh);c.restore();
+  if(!handLm){$('rCamDot').classList.remove('live');$('rCamTxt').textContent='Memuat deteksi tangan…';return}
+  $('rCamDot').classList.add('live');$('rCamTxt').textContent='Kamera aktif · 21 titik tangan';
+  if(now-rgSt.lastDet>=45){
+    rgSt.lastDet=now;
+    const ts=Math.max(Math.round(now),lastHandTs+1);lastHandTs=ts;
+    try{
+      const r=handLm.detectForVideo(vid,ts);
+      rgSt.hands=r.landmarks||[];rgSt.handed=r.handednesses||[];
+    }catch(e){rgSt.hands=[];rgSt.handed=[]}
+    if(!rgSt.locked&&now>=rgSt.readyAt){
+      const hs=rgSt.hands;
+      if(!hs||!hs.length){
+        rgSt.thumbStart=0;rgSt.thumbP=Math.max(0,rgSt.thumbP-.08);
+        if(now-rgSt.waveLastT>1200)gResetWave(rgSt,.08);
+        rgRenderMeter('idle');
+      }else{
+        let foundThumb=false,palmHand=null;
+        for(const h of hs){
+          if(gIsThumbUp(h)){foundThumb=true;break}
+          if(gIsOpenPalm(h)&&!palmHand)palmHand=h;
+        }
+        if(foundThumb){
+          gResetWave(rgSt,0);
+          if(!rgSt.thumbStart)rgSt.thumbStart=now;
+          rgSt.thumbP=Math.min(1,(now-rgSt.thumbStart)/900);
+          rgRenderMeter('thumb');
+          if(rgSt.thumbP>=1){
+            rgSt.locked=true;rgRenderMeter('done');beep(880,.2);
+            setStatus('👍 '+curKid+' siap! Memulai gerakan…','ok');
+            setTimeout(()=>{if(!$('readyGest').hidden){$('readyGest').hidden=true;stopReadyGesture();startGame()}},550);
+          }
+        }else{
+          rgSt.thumbStart=0;rgSt.thumbP=Math.max(0,rgSt.thumbP-.12);
+          if(palmHand){
+            const doneWave=gUpdateWave(rgSt,palmHand,now);
+            rgRenderMeter(rgSt.waveSwings>0?'wave':'idle');
+            if(doneWave){
+              rgSt.locked=true;rgRenderMeter('exit');beep(520,.2);
+              say('Baik, silakan pilih gerakan lain!');
+              setStatus('👋 Lambaian terdeteksi! Silakan pilih gerakan lain.','ok');
+              setTimeout(()=>{if(!$('readyGest').hidden){$('readyGest').hidden=true;stopReadyGesture();setFocus(false);$('mvSearch').focus()}},650);
+            }
+          }else{
+            if(now-rgSt.waveLastT>1200)gResetWave(rgSt,.1);
+            rgRenderMeter('idle');
+          }
+        }
+      }
+    }
+  }
+  if(rgSt.hands&&rgSt.hands.length){
+    rgSt.hands.forEach((h,idx)=>{
+      const cat=rgSt.handed&&rgSt.handed[idx]&&rgSt.handed[idx][0]?rgSt.handed[idx][0].categoryName:'Right';
+      const col=cat==='Left'?'#f0b24a':'#4be6ca';
+      const px=i=>W-(dx+h[i].x*dw),py=i=>dy+h[i].y*dh;
+      c.strokeStyle=col;c.lineWidth=Math.max(2.5,W/160);c.lineCap='round';
+      c.beginPath();for(const [a,b] of HCON){c.moveTo(px(a),py(a));c.lineTo(px(b),py(b))}c.stroke();
+      for(let i=0;i<h.length;i++){
+        c.beginPath();c.arc(px(i),py(i),i===4||i===8||i===12?Math.max(4,W/110):Math.max(3,W/150),0,TAU);
+        c.fillStyle='#fff';c.fill();c.strokeStyle=col;c.lineWidth=1.5;c.stroke();
+      }
+    });
+  }
+}
+function startResultGesture(){
+  Object.assign(gSt,{readyAt:performance.now()+1000,locked:false,lastDet:0,thumbStart:0,thumbP:0,waveSwings:0,waveDir:0,waveExtX:null,waveExtY:null,waveLastT:0,waveP:0,hands:null,handed:null});
+  gRenderMeters('idle');
+  const nxt=nextKidName();
+  if($('gNoSub'))$('gNoSub').textContent=nxt?('Lambaikan 3× → '+nxt):'Lambaikan kiri-kanan 3×';
+  $('gCamDot').classList.toggle('live',camOn&&!!handLm);
+  $('gCamTxt').textContent=!camOn?'Kamera belum aktif':handLm?'Kamera gestur aktif':'Memuat deteksi tangan…';
+}
+function stopResultGesture(){gSt.locked=true;gSt.hands=null;gSt.handed=null}
+function gestTick(now){
+  const cv=$('cvGest');if(!cv)return;
+  const [W,H]=fit(cv),c=cv.getContext('2d');
+  c.fillStyle='#0b1116';c.fillRect(0,0,W,H);
+  if(vid.readyState<2||!camOn){
+    $('gCamDot').classList.remove('live');$('gCamTxt').textContent='Kamera tidak aktif';
+    return;
+  }
+  const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,dx=(W-dw)/2,dy=(H-dh)/2;
+  c.save();c.translate(W,0);c.scale(-1,1);c.drawImage(vid,dx,dy,dw,dh);c.restore();
+  if(!handLm){$('gCamDot').classList.remove('live');$('gCamTxt').textContent='Memuat deteksi tangan…';return}
+  $('gCamDot').classList.add('live');$('gCamTxt').textContent='Kamera aktif · 21 titik tangan';
+  if(now-gSt.lastDet>=45){
+    gSt.lastDet=now;
+    const ts=Math.max(Math.round(now),lastHandTs+1);lastHandTs=ts;
+    try{
+      const r=handLm.detectForVideo(vid,ts);
+      gSt.hands=r.landmarks||[];gSt.handed=r.handednesses||[];
+    }catch(e){gSt.hands=[];gSt.handed=[]}
+    if(!gSt.locked&&now>=gSt.readyAt){
+      const hs=gSt.hands;
+      if(!hs||!hs.length){
+        gSt.thumbStart=0;gSt.thumbP=Math.max(0,gSt.thumbP-.08);
+        if(now-gSt.waveLastT>1200)gResetWave(gSt,.08);
+        gRenderMeters('idle');
+      }else{
+        let foundThumb=false,palmHand=null;
+        for(const h of hs){
+          if(gIsThumbUp(h)){foundThumb=true;break}
+          if(gIsOpenPalm(h)&&!palmHand)palmHand=h;
+        }
+        if(foundThumb){
+          gResetWave(gSt,0);
+          if(!gSt.thumbStart)gSt.thumbStart=now;
+          gSt.thumbP=Math.min(1,(now-gSt.thumbStart)/900);
+          gRenderMeters('thumb');
+          if(gSt.thumbP>=1){
+            gSt.locked=true;gRenderMeters('done-yes');beep(880,.2);
+            setStatus('👍 Jempol terdeteksi! Bermain lagi…','ok');
+            setTimeout(()=>{if(!$('result').hidden){$('result').hidden=true;stopResultGesture();startGame()}},650);
+          }
+        }else{
+          gSt.thumbStart=0;gSt.thumbP=Math.max(0,gSt.thumbP-.12);
+          if(palmHand){
+            const doneWave=gUpdateWave(gSt,palmHand,now);
+            gRenderMeters(gSt.waveSwings>0?'wave':'idle');
+            if(doneWave){
+              gSt.locked=true;gRenderMeters('done-no');beep(520,.22);
+              setTimeout(()=>{if(!$('result').hidden){$('result').hidden=true;stopResultGesture();advanceNextKid(true)}},650);
+            }
+          }else{
+            if(now-gSt.waveLastT>1200)gResetWave(gSt,.1);
+            gRenderMeters('idle');
+          }
+        }
+      }
+    }
+  }
+  // Gambar 21 titik rangka tangan ala ISYARA (#4BE6CA kanan, #F0B24A kiri, sendi putih)
+  if(gSt.hands&&gSt.hands.length){
+    gSt.hands.forEach((h,idx)=>{
+      const cat=gSt.handed&&gSt.handed[idx]&&gSt.handed[idx][0]?gSt.handed[idx][0].categoryName:'Right';
+      const col=cat==='Left'?'#f0b24a':'#4be6ca';
+      const px=i=>W-(dx+h[i].x*dw),py=i=>dy+h[i].y*dh;
+      c.strokeStyle=col;c.lineWidth=Math.max(2.5,W/160);c.lineCap='round';
+      c.beginPath();for(const [a,b] of HCON){c.moveTo(px(a),py(a));c.lineTo(px(b),py(b))}c.stroke();
+      for(let i=0;i<h.length;i++){
+        c.beginPath();c.arc(px(i),py(i),i===4||i===8||i===12?Math.max(4,W/110):Math.max(3,W/150),0,TAU);
+        c.fillStyle='#fff';c.fill();c.strokeStyle=col;c.lineWidth=1.5;c.stroke();
+      }
+    });
+  }
+}
+
 $('btnStart').onclick=()=>game.phase==='idle'?startGame():stopGame();
-$('rAgain').onclick=()=>{$('result').hidden=true;startGame()};
-$('rNext').onclick=()=>{$('result').hidden=true;
-  if(!kids.length){setFocus(false);setStatus('Tambahkan nama murid di panel “Siapa yang bermain?”');$('kidNew').focus();return}
-  curKid=kids[(kids.indexOf(curKid)+1)%kids.length];renderRoster();syncTurn();setStatus('Giliran '+curKid,'ok');say('Sekarang giliran '+curKid)};
-$('rOther').onclick=()=>{$('result').hidden=true;setFocus(false);$('mvSearch').focus()};
+$('rAgain').onclick=()=>{$('result').hidden=true;stopResultGesture();startGame()};
+$('rNext').onclick=()=>{$('result').hidden=true;stopResultGesture();advanceNextKid(false)};
+$('rOther').onclick=()=>{$('result').hidden=true;stopResultGesture();setFocus(false);$('mvSearch').focus()};
+$('rgStart').onclick=()=>{$('readyGest').hidden=true;stopReadyGesture();startGame()};
+$('rgSkip').onclick=()=>{$('readyGest').hidden=true;stopReadyGesture();advanceNextKid(false)};
+$('rgClose').onclick=()=>{$('readyGest').hidden=true;stopReadyGesture();setFocus(false)};
 
 /* ---------- mode anak (layar penuh) ---------- */
 function setFocus(on){
@@ -1838,7 +2269,7 @@ function syncSchool(){
   const sel=$('klass');sel.innerHTML='';for(const c of CLS()){const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.append(o)}
   sel.value=curCls;$('klassBox').hidden=CLS().length<2&&!SCH;syncLock();
 }
-function setCls(id){if(game.phase!=='idle')stopGame();curCls=id;kids=roster[id]||(roster[id]=[]);curKid='';if(SCH){SCH.cur=id;saveSch()}
+function setCls(id){if(game.phase!=='idle')stopGame();sessionDone.clear();curCls=id;kids=roster[id]||(roster[id]=[]);curKid='';if(SCH){SCH.cur=id;saveSch()}
   $('klass').value=id;renderRoster();syncTurn();$('hCls').dataset.init='';if(tab==='hist')renderHist();setStatus('Kelas '+clsName(id),'ok')}
 $('klass').onchange=()=>setCls($('klass').value);
 
@@ -2349,7 +2780,7 @@ $('btnXlsx').onclick=()=>{
 function showHelp(){$('help').hidden=false;$('helpOk').focus()}
 $('btnHelp').onclick=showHelp;$('helpOk').onclick=()=>{$('help').hidden=true;store.set('gc.seen',1)};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const id of['imgCrop','ask','result','help','pin','bulk','playSet','sortKid','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);return}}
+  if(e.key==='Escape'){for(const id of['imgCrop','ask','readyGest','result','help','pin','bulk','playSet','sortKid','auth','acct'])if(!$(id).hidden){$(id).hidden=true;if(id==='help')store.set('gc.seen',1);if(id==='result')stopResultGesture();if(id==='readyGest')stopReadyGesture();return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||![...document.querySelectorAll('.modal')].every(m=>m.hidden))return;
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(tab==='main'){if(e.code==='Space'){e.preventDefault();$('btnStart').click()}else if(e.key==='f'||e.key==='F')setFocus(!document.body.classList.contains('focus'))}
