@@ -3071,7 +3071,7 @@ function migrateLocalTkToPaud(){
   let after='';try{after=sessionStorage.getItem('gc.after')||'';sessionStorage.removeItem('gc.after')}catch(e){}
   if(!SCH&&!store.get('gc.trial',0)){if(CLOUD)openAuth(after==='in'?'in':'up');else openSetup(true)}else if(!store.get('gc.seen',0))showHelp();
 })();
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(()=>{});let rel=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rel){rel=true;location.reload()}})});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{let rel=false;const doRel=()=>{if(rel)return;rel=true;try{const k='gc.swrel',t=Number(sessionStorage.getItem(k)||0);if(Date.now()-t<4000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){}location.reload()};navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',doRel);navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='GC_SW_UPDATED')doRel()})});
 }
 </script>
 </body>
