@@ -1,7 +1,7 @@
 /* Gerak Ceria service worker
    - halaman (navigate / index.html): SELALU ambil versi terbaru dari server (network-first, cache: 'no-store'), pakai salinan tersimpan hanya bila offline
    - MediaPipe, model pose, font, ikon: simpan sekali, lalu pakai dari perangkat (lebih cepat, bisa offline) */
-const V='gc-v40';
+const V='gc-v42';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 
 self.addEventListener('install',e=>{
